@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "bygonenether:withered_blackstone_wall",
+    "bygonenether:cracked_withered_blackstone_wall",
+    "bygonenether:warped_nether_brick_wall"
+  ]
+}

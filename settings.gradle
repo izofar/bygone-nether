@@ -1,0 +1,27 @@
+pluginManagement {
+	repositories {
+		maven { name = "Architectury"; url = "https://maven.architectury.dev/" }
+		maven { name = "Fabric"; url = "https://maven.fabricmc.net/" }
+		maven { name = "NeoForged"; url = "https://maven.neoforged.net/releases/" }
+		maven { name = "MinecraftForge"; url = "https://maven.minecraftforge.net/"}
+		gradlePluginPortal()
+	}
+	// Plugin versions come from gradle.properties so every version lives in one file.
+	plugins {
+		id "architectury-plugin" version architectury_plugin_version
+		id "dev.architectury.loom" version architectury_loom_version
+		id "com.gradleup.shadow" version shadow_version
+		id "com.diffplug.spotless" version spotless_version
+	}
+}
+
+plugins {
+	id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0"
+}
+
+rootProject.name = "bygone-nether"
+
+include "Common"
+enabled_platforms.split(",").each { platform ->
+	include platform.trim() == "neoforge" ? "NeoForge" : platform.trim().capitalize()
+}

@@ -1,0 +1,24 @@
+{
+  "name": "bygonenether:bunker/towers",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "location": "bygonenether:bunker/tower_watch_1",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "bygonenether:bunker/tower_watch_2",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

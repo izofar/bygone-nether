@@ -1,0 +1,53 @@
+name: Release
+
+# Push a tag like v1.4.0-1.21.1 from the matching Minecraft-version branch to publish a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches gradle.properties
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          mod_version="$(grep -E '^mod_version=' gradle.properties | cut -d= -f2)"
+          mc_version="$(grep -E '^minecraft_version=' gradle.properties | cut -d= -f2)"
+          expected="v${mod_version}-${mc_version}"
+          if [ "$tag" != "$expected" ]; then
+            echo "::error::Tag $tag does not match gradle.properties (expected $expected)"
+            exit 1
+          fi
+          echo "mod_version=$mod_version" >> "$GITHUB_OUTPUT"
+          echo "mc_version=$mc_version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Build
+        run: ./gradlew spotlessCheck build --stacktrace
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Bygone Nether ${{ steps.version.outputs.mod_version }} for Minecraft ${{ steps.version.outputs.mc_version }}
+          # GitHub writes the notes from the changes since the previous tag; edit the release page to add more
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            Fabric/build/libs/bygonenether-${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}-fabric.jar
+            NeoForge/build/libs/bygonenether-${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}-neoforge.jar
+            Forge/build/libs/bygonenether-${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}-forge.jar
+            */build/libs/bygonenether-${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}-*-sources.jar

@@ -1,0 +1,14 @@
+{
+  "name": "bygonenether:bunker/prisoner",
+  "fallback": "bygonenether:bunker/prisoner",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "feature": "bygonenether:mob_feature_piglin_skeleton",
+        "projection": "rigid",
+        "element_type": "minecraft:feature_pool_element"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+loom {
+	accessWidenerPath = file("src/main/resources/${mod_id}.accesswidener")
+}
+
+dependencies {
+	// Only for Mixin / MixinExtras annotations; Common never touches loader APIs.
+	modCompileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
+}

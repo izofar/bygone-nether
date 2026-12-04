@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "bygonenether:portlet",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 14,
+    "separation": 5,
+    "salt": 1408327617,
+    "exclusion_zone": {
+      "chunk_count": 5,
+      "other_set": "minecraft:nether_complexes"
+    }
+  }
+}

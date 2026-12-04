@@ -1,0 +1,8 @@
+{
+  "sound_event": "bygonenether:wither_waltz",
+  "description": {
+    "translate": "item.bygonenether.wither_waltz_music_disc.desc"
+  },
+  "length_in_seconds": 252.0,
+  "comparator_output": 4
+}

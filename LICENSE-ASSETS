@@ -1,0 +1,21 @@
+Bygone Nether assets
+Copyright (c) 2022-2026 izofar
+
+The following artistic assets are licensed under the Creative Commons
+Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0):
+
+  - Textures:            */src/main/resources/assets/**/textures/**
+  - Sounds and music:    */src/main/resources/assets/**/sounds/**
+  - Structure templates: */src/main/resources/data/**/structure/**/*.nbt
+  - Branding images:     */src/main/resources/icon.png
+                         */src/main/resources/bygonenether.png
+
+You are free to share and adapt these assets for non-commercial purposes, as
+long as you give appropriate credit to izofar, provide a link to the license,
+and indicate if changes were made.
+
+Full license text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+Summary:           https://creativecommons.org/licenses/by-nc/4.0/
+
+All other files in this repository (source code, build scripts, JSON data and
+model definitions) are licensed under the MIT License; see LICENSE.

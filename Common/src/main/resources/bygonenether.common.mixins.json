@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_21",
+  "package": "com.izofar.bygonenether.mixin",
+  "mixins": [
+    "ModifyPiglinAi",
+    "ModifyPiglinBruteAi",
+    "NoAxeDisableModShieldMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

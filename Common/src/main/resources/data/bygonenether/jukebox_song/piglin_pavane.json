@@ -1,0 +1,8 @@
+{
+  "sound_event": "bygonenether:piglin_pavane",
+  "description": {
+    "translate": "item.bygonenether.piglin_pavane_music_disc.desc"
+  },
+  "length_in_seconds": 78.0,
+  "comparator_output": 13
+}

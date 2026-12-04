@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "bygonenether:corpor",
+    "bygonenether:wither_skeleton_knight",
+    "bygonenether:wraither",
+    "bygonenether:wither_skeleton_horse",
+    "bygonenether:piglin_skeleton"
+  ]
+}

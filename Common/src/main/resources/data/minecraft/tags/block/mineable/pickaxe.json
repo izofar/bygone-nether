@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#bygonenether:withered",
+    "bygonenether:cobbled_blackstone",
+    "bygonenether:soul_stone",
+    "bygonenether:warped_nether_bricks",
+    "bygonenether:warped_nether_brick_stairs",
+    "bygonenether:warped_nether_brick_slab",
+    "bygonenether:warped_nether_brick_wall",
+    "bygonenether:warped_nether_brick_vertical_slab",
+    "bygonenether:chiseled_warped_nether_bricks",
+    "bygonenether:netherite_bell"
+  ]
+}

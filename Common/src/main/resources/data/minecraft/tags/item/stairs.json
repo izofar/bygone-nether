@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "bygonenether:withered_blackstone_stairs",
+    "bygonenether:cracked_withered_blackstone_stairs",
+    "bygonenether:warped_nether_brick_stairs"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "bygonenether:portlet/annexes",
+  "fallback": "bygonenether:portlet/caps",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/stable_strider",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/stable_horse",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/tower_guard",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/warehouse",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "bygonenether:portlet/dock_short",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# Gradle and build output
+.gradle/
+build/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Development runs (dev worlds, logs, server files)
+run/
+logs/
+*.log
+
+# Architectury / Loom caches
+.architectury-transformer/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse / VS Code (also used by jdtls in Neovim)
+.classpath
+.project
+.settings/
+bin/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Crash dumps
+hs_err_pid*
+*.hprof

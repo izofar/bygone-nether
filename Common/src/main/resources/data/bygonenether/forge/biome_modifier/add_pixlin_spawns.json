@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#bygonenether:spawns/pixlin",
+  "spawners": {
+    "type": "bygonenether:pixlin",
+    "weight": 6,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

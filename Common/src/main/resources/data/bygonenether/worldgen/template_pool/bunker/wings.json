@@ -1,0 +1,69 @@
+{
+  "name": "bygonenether:bunker/wings",
+  "fallback": "bygonenether:bunker/caps",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "location": "bygonenether:bunker/wing_prison",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:bunker/wing_forge",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:bunker/wing_barracks",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "bygonenether:bunker/wing_vault",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "bygonenether:bunker/wing_shrine",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:bunker/wing_ruin_1",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:bunker/wing_ruin_2",
+        "processors": "bygonenether:bunker/bunker",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

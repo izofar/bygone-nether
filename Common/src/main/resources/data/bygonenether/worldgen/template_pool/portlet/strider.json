@@ -1,0 +1,14 @@
+{
+  "name": "bygonenether:portlet/strider",
+  "fallback": "bygonenether:portlet/strider",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "feature": "bygonenether:mob_feature_strider",
+        "projection": "rigid",
+        "element_type": "minecraft:feature_pool_element"
+      }
+    }
+  ]
+}

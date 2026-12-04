@@ -1,0 +1,60 @@
+{
+  "name": "bygonenether:portlet/halls",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 3,
+      "element": {
+        "location": "bygonenether:portlet/hall_standard_1",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/hall_standard_2",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/hall_trade",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/hall_fort",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/hall_shattered",
+        "processors": "bygonenether:portlet/shattered",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "bygonenether:portlet/hall_fort_shattered",
+        "processors": "bygonenether:portlet/shattered",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

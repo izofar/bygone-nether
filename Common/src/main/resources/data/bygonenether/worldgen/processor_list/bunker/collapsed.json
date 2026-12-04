@@ -1,0 +1,150 @@
+{
+  "processors": [
+    {
+      "processor_type": "minecraft:rule",
+      "rules": [
+        {
+          "output_state": {
+            "Name": "minecraft:cracked_polished_blackstone_bricks"
+          },
+          "input_predicate": {
+            "block": "minecraft:polished_blackstone_bricks",
+            "probability": 0.45,
+            "predicate_type": "minecraft:random_block_match"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          }
+        },
+        {
+          "output_state": {
+            "Name": "bygonenether:cobbled_blackstone"
+          },
+          "input_predicate": {
+            "block": "minecraft:polished_blackstone_bricks",
+            "probability": 0.1,
+            "predicate_type": "minecraft:random_block_match"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          }
+        },
+        {
+          "output_state": {
+            "Name": "minecraft:blackstone"
+          },
+          "input_predicate": {
+            "block": "minecraft:polished_blackstone",
+            "probability": 0.4,
+            "predicate_type": "minecraft:random_block_match"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          }
+        },
+        {
+          "output_state": {
+            "Name": "minecraft:cave_air"
+          },
+          "input_predicate": {
+            "block": "minecraft:iron_bars",
+            "probability": 0.35,
+            "predicate_type": "minecraft:random_block_match"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          }
+        }
+      ]
+    },
+    {
+      "processor_type": "bygonenether:swap",
+      "rules": [
+        {
+          "input": "minecraft:chest",
+          "output": "minecraft:cave_air",
+          "probability": 0.45
+        },
+        {
+          "input": "minecraft:barrel",
+          "output": "minecraft:cave_air",
+          "probability": 0.5
+        },
+        {
+          "input": "minecraft:anvil",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:chipped_anvil",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:damaged_anvil",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:smithing_table",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:grindstone",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:stonecutter",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:fletching_table",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:cartography_table",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:loom",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:lodestone",
+          "output": "minecraft:cave_air",
+          "probability": 0.55
+        },
+        {
+          "input": "minecraft:skeleton_skull",
+          "output": "minecraft:wither_skeleton_skull",
+          "probability": 0.25
+        },
+        {
+          "input": "minecraft:skeleton_skull",
+          "output": "minecraft:cave_air",
+          "probability": 0.35
+        },
+        {
+          "input": "minecraft:skeleton_wall_skull",
+          "output": "minecraft:wither_skeleton_wall_skull",
+          "probability": 0.25
+        },
+        {
+          "input": "minecraft:skeleton_wall_skull",
+          "output": "minecraft:cave_air",
+          "probability": 0.35
+        }
+      ]
+    },
+    {
+      "processor_type": "bygonenether:foundation",
+      "max_depth": 24
+    }
+  ]
+}

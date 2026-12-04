@@ -1,0 +1,33 @@
+{
+  "name": "bygonenether:portlet/dock_ends",
+  "fallback": "bygonenether:portlet/dock_caps",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/dock_crane",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "location": "bygonenether:portlet/dock_pen",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "bygonenether:portlet/dock_stub",
+        "processors": "bygonenether:portlet/portlet",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

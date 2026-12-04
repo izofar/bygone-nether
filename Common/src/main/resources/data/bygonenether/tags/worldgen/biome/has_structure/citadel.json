@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:warped_forest",
+    {
+      "id": "incendium:inverted_forest",
+      "required": false
+    },
+    {
+      "id": "byg:glowstone_gardens",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:glistering_meadow",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:mycotoxic_undergrowth",
+      "required": false
+    }
+  ]
+}

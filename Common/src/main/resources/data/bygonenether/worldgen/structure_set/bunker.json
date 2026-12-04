@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "bygonenether:bunker",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 12,
+    "separation": 4,
+    "salt": 718205493,
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "minecraft:nether_complexes"
+    }
+  }
+}

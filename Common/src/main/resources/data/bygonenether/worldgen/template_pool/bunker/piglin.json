@@ -1,0 +1,14 @@
+{
+  "name": "bygonenether:bunker/piglin",
+  "fallback": "bygonenether:bunker/piglin",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "feature": "bygonenether:mob_feature_bunker_piglin",
+        "projection": "rigid",
+        "element_type": "minecraft:feature_pool_element"
+      }
+    }
+  ]
+}

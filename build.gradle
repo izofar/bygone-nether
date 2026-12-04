@@ -1,0 +1,199 @@
+plugins {
+	id "architectury-plugin"
+	id "dev.architectury.loom" apply false
+	id "com.gradleup.shadow" apply false
+	id "com.diffplug.spotless"
+}
+
+architectury {
+	minecraft = minecraft_version
+}
+
+def platformNames = enabled_platforms.split(",").collect { it.trim() }
+
+// Values substituted into fabric.mod.json, mods.toml, neoforge.mods.toml and pack.mcmeta.
+def metadataProperties = [
+	"mod_id",
+	"mod_name",
+	"mod_version",
+	"mod_authors",
+	"mod_description",
+	"mod_license",
+	"mod_homepage",
+	"mod_sources",
+	"mod_issues",
+	"minecraft_version",
+	"minecraft_version_range",
+	"fabric_minecraft_version_range",
+	"fabric_loader_version",
+	"fabric_api_version",
+	"neoforge_version_range",
+	"forge_version_range",
+	"forge_loader_version_range",
+	"java_version",
+	"pack_format"
+].collectEntries { [(it): project.property(it)] }
+
+subprojects {
+	apply plugin: "architectury-plugin"
+	apply plugin: "dev.architectury.loom"
+
+	def loader = project.name.toLowerCase()
+	group = mod_group
+	version = "${mod_version}-${minecraft_version}-${loader}"
+	base {
+		archivesName = mod_id
+	}
+
+	repositories {
+		maven { name = "ParchmentMC"; url = "https://maven.parchmentmc.org/" }
+	}
+
+	loom {
+		silentMojangMappingsLicense()
+	}
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${minecraft_version}"
+		mappings loom.layered {
+			officialMojangMappings()
+			parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_version}@zip")
+		}
+	}
+
+	java {
+		withSourcesJar()
+		toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		options.encoding = "UTF-8"
+		options.release = java_version as int
+		options.compilerArgs += [
+			"-Xlint:deprecation",
+			"-Xlint:unchecked"
+		]
+	}
+
+	processResources {
+		inputs.properties metadataProperties
+		filesMatching([
+			"fabric.mod.json",
+			"META-INF/mods.toml",
+			"META-INF/neoforge.mods.toml",
+			"pack.mcmeta"
+		]) {
+			expand metadataProperties
+		}
+	}
+
+	jar {
+		from(rootProject.file("LICENSE")) { rename { "${it}_${mod_id}" } }
+		from(rootProject.file("LICENSE-ASSETS")) {
+			rename {
+				"${it}_${mod_id}"
+			}
+		}
+		manifest.attributes(
+				"Specification-Title": mod_id,
+				"Specification-Vendor": mod_authors,
+				"Specification-Version": "1",
+				"Implementation-Title": mod_name,
+				"Implementation-Version": mod_version,
+				"Implementation-Vendor": mod_authors,
+				)
+	}
+
+	// Shared wiring for the loader modules: bundle the transformed Common classes into each loader jar.
+	if (project.name != "Common") {
+		apply plugin: "com.gradleup.shadow"
+
+		architectury {
+			platformSetupLoomIde()
+		}
+
+		loom {
+			accessWidenerPath = project(":Common").loom.accessWidenerPath
+		}
+
+		configurations {
+			common {
+				canBeResolved = true
+				canBeConsumed = false
+			}
+			compileClasspath.extendsFrom common
+			// the runtime gets Common through each loader's development configuration (see the loader build files);
+			// adding it to runtimeClasspath as well puts Common on Forge's module path twice
+			shadowBundle {
+				canBeResolved = true
+				canBeConsumed = false
+			}
+		}
+
+		def platformTitle = project.name == "NeoForge" ? "NeoForge" : project.name
+		dependencies {
+			common(project(path: ":Common", configuration: "namedElements")) {
+				transitive = false
+			}
+			shadowBundle(project(path: ":Common", configuration: "transformProduction${platformTitle}")) {
+				transitive = false
+			}
+		}
+
+		shadowJar {
+			configurations = [
+				project.configurations.shadowBundle
+			]
+			archiveClassifier = "dev-shadow"
+			exclude "architectury.common.json"
+			duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+		}
+
+		remapJar {
+			inputFile.set(shadowJar.archiveFile)
+			archiveClassifier = null
+		}
+
+		jar {
+			archiveClassifier = "dev"
+		}
+
+		sourcesJar {
+			def commonSources = project(":Common").sourcesJar
+			dependsOn commonSources
+			from(commonSources.archiveFile.map { zipTree(it) })
+		}
+
+		loom.runs.configureEach {
+			ideConfigGenerated(true)
+			runDir("../run/${loader}")
+			vmArgs("-Xms1G", "-Xmx4G", "-Dmixin.debug.export=true")
+		}
+	}
+}
+
+project(":Common") {
+	architectury {
+		common(platformNames)
+	}
+}
+
+spotless {
+	java {
+		target "*/src/**/*.java"
+		// no line-length formatter: line breaks are the author's, so related declarations can stay one per line
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+	// JSON data is hand-written and keeps its author's formatting; scripts/validate-resources.sh checks it loads
+	groovyGradle {
+		target "*.gradle", "*/*.gradle"
+		greclipse()
+	}
+	format "misc", {
+		target "*.md", "*.properties", ".gitignore", ".editorconfig", ".github/**/*.yml", "*/src/**/*.toml"
+		trimTrailingWhitespace()
+		endWithNewline()
+	}
+}

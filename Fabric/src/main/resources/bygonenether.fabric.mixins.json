@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_21",
+  "package": "com.izofar.bygonenether.fabric.mixin",
+  "mixins": [
+    "ModShieldCooldownMixin",
+    "KeepModShieldInOffhandMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

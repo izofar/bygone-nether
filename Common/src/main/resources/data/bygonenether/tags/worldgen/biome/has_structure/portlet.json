@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:nether_wastes",
+    "minecraft:crimson_forest",
+    {
+      "id": "incendium:ash_barrens",
+      "required": false
+    },
+    {
+      "id": "byg:crimson_gardens",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:blackstone_basin",
+      "required": false
+    }
+  ]
+}

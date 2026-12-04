@@ -1,0 +1,42 @@
+architectury {
+	forge()
+}
+
+configurations {
+	developmentForge.extendsFrom common
+}
+
+// Forge only reads pack metadata from this module's own resources during development runs
+processResources {
+	from(project(":Common").file("src/main/resources/pack.mcmeta"))
+}
+
+repositories {
+	maven { name = "MinecraftForge"; url = "https://maven.minecraftforge.net/" }
+}
+
+dependencies {
+	forge "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+}
+
+loom {
+	forge {
+		convertAccessWideners = true
+		extraAccessWideners.add("${mod_id}.accesswidener")
+		mixinConfig "${mod_id}.common.mixins.json"
+	}
+	runs {
+		client {
+			client()
+			setConfigName("Forge Client")
+		}
+		server {
+			server()
+			setConfigName("Forge Server")
+		}
+	}
+}
+
+remapJar {
+	atAccessWideners.add("${mod_id}.accesswidener")
+}

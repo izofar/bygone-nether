@@ -1,0 +1,42 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "bygonenether:withered_basalt"
+    }
+  ],
+  "processing_time": 250,
+  "results": [
+    {
+      "count": 1,
+      "id": "minecraft:basalt"
+    },
+    {
+      "chance": 0.125,
+      "count": 2,
+      "id": "bygonenether:crushed_withered_debris"
+    },
+    {
+      "chance": 0.025,
+      "id": "bygonenether:netherite_scrap_nugget"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "forge:condition": {
+    "type": "forge:mod_loaded",
+    "modid": "create"
+  }
+}

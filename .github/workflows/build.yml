@@ -1,0 +1,72 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Lint and build
+        run: ./gradlew spotlessCheck build --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: |
+            Fabric/build/libs/bygonenether-*.jar
+            NeoForge/build/libs/bygonenether-*.jar
+            Forge/build/libs/bygonenether-*.jar
+            !**/*-dev-shadow.jar
+          if-no-files-found: error
+
+  validate-resources:
+    # Boots a headless dedicated server on every loader so all data (recipes, loot tables, tags, worldgen,
+    # structures) is actually loaded; fails on any load error that mentions the mod.
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, neoforge, forge]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Boot server and check logs
+        run: ./scripts/validate-resources.sh ${{ matrix.loader }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-log-${{ matrix.loader }}
+          path: run/${{ matrix.loader }}/logs/latest.log
+          if-no-files-found: ignore

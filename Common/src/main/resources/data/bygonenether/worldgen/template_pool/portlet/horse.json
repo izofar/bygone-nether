@@ -1,0 +1,14 @@
+{
+  "name": "bygonenether:portlet/horse",
+  "fallback": "bygonenether:portlet/horse",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "feature": "bygonenether:mob_feature_wither_skeleton_horse",
+        "projection": "rigid",
+        "element_type": "minecraft:feature_pool_element"
+      }
+    }
+  ]
+}

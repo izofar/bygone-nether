@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "bygonenether:block/cracked_withered_blackstone"
+  }
+}
