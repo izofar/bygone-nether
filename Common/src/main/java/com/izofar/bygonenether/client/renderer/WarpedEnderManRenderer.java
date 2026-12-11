@@ -6,19 +6,18 @@ import com.izofar.bygonenether.BygoneNether;
 import com.izofar.bygonenether.client.model.WarpedEndermanModel;
 import com.izofar.bygonenether.client.renderer.layers.ModCarriedBlockLayer;
 import com.izofar.bygonenether.client.renderer.layers.ModEnderEyesLayer;
+import com.izofar.bygonenether.client.renderer.state.WarpedEndermanRenderState;
 import com.izofar.bygonenether.entity.WarpedEnderMan;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public class WarpedEnderManRenderer extends MobRenderer<WarpedEnderMan, WarpedEndermanModel> {
-    private static final Map<WarpedEnderMan.WarpedEnderManVariant, ResourceLocation> TEXTURE_LOCATIONS = Maps.immutableEnumMap(ImmutableMap.of(
+public class WarpedEnderManRenderer extends MobRenderer<WarpedEnderMan, WarpedEndermanRenderState, WarpedEndermanModel> {
+    private static final Map<WarpedEnderMan.WarpedEnderManVariant, Identifier> TEXTURE_LOCATIONS = Maps.immutableEnumMap(ImmutableMap.of(
             WarpedEnderMan.WarpedEnderManVariant.FRESH,
             BygoneNether.id("textures/entity/warped_enderman/warped_enderman_fresh.png"),
             WarpedEnderMan.WarpedEnderManVariant.SHORT_VINE,
@@ -29,38 +28,34 @@ public class WarpedEnderManRenderer extends MobRenderer<WarpedEnderMan, WarpedEn
     private final RandomSource random = RandomSource.create();
 
     public WarpedEnderManRenderer(Context context) {
-        super(
-                context,
-                new WarpedEndermanModel(WarpedEndermanModel.createBodyLayer().bakeRoot()),
-                0.5F);
+        super(context, new WarpedEndermanModel(WarpedEndermanModel.createBodyLayer().bakeRoot()), 0.5F);
         this.addLayer(new ModEnderEyesLayer<>(this));
-        this.addLayer(new ModCarriedBlockLayer<>(this, context.getBlockRenderDispatcher()));
+        this.addLayer(new ModCarriedBlockLayer<>(this));
     }
 
     @Override
-    public void render(
-            WarpedEnderMan warpedEnderMan,
-            float entityYaw,
-            float partialTicks,
-            PoseStack poseStack,
-            MultiBufferSource buffer,
-            int packedLight) {
-        BlockState blockstate = warpedEnderMan.getCarriedBlock();
-        WarpedEndermanModel enderManModel = this.getModel();
-        enderManModel.carrying = blockstate != null;
-        enderManModel.creepy = warpedEnderMan.isCreepy();
-        super.render(warpedEnderMan, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    public WarpedEndermanRenderState createRenderState() {
+        return new WarpedEndermanRenderState();
     }
 
     @Override
-    public Vec3 getRenderOffset(WarpedEnderMan warpedEnderMan, float offset) {
-        return warpedEnderMan.isCreepy()
+    public void extractRenderState(WarpedEnderMan warpedEnderMan, WarpedEndermanRenderState renderState, float partialTicks) {
+        super.extractRenderState(warpedEnderMan, renderState, partialTicks);
+        HumanoidMobRenderer.extractHumanoidRenderState(warpedEnderMan, renderState, partialTicks, this.itemModelResolver);
+        renderState.isCreepy = warpedEnderMan.isCreepy();
+        renderState.carriedBlock = warpedEnderMan.getCarriedBlock();
+        renderState.variant = warpedEnderMan.getVariant();
+    }
+
+    @Override
+    public Vec3 getRenderOffset(WarpedEndermanRenderState renderState) {
+        return renderState.isCreepy
                 ? new Vec3(this.random.nextGaussian() * 0.02D, 0.0D, this.random.nextGaussian() * 0.02D)
-                : super.getRenderOffset(warpedEnderMan, offset);
+                : super.getRenderOffset(renderState);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(WarpedEnderMan warpedEnderMan) {
-        return TEXTURE_LOCATIONS.get(warpedEnderMan.getVariant());
+    public Identifier getTextureLocation(WarpedEndermanRenderState renderState) {
+        return TEXTURE_LOCATIONS.get(renderState.variant);
     }
 }

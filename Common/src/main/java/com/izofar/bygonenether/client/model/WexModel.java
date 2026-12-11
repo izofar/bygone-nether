@@ -1,8 +1,6 @@
 package com.izofar.bygonenether.client.model;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Iterables;
-import com.izofar.bygonenether.entity.Wex;
+import com.izofar.bygonenether.client.renderer.state.WexRenderState;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -10,7 +8,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
-public class WexModel extends HumanoidModel<Wex> {
+public class WexModel extends HumanoidModel<WexRenderState> {
     private final ModelPart leftWing;
     private final ModelPart rightWing;
 
@@ -41,19 +39,14 @@ public class WexModel extends HumanoidModel<Wex> {
     }
 
     @Override
-    protected Iterable<ModelPart> bodyParts() {
-        return Iterables.concat(super.bodyParts(), ImmutableList.of(this.rightWing, this.leftWing));
-    }
+    public void setupAnim(WexRenderState renderState) {
+        super.setupAnim(renderState);
 
-    @Override
-    public void setupAnim(Wex wex, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.setupAnim(wex, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-
-        if (wex.isCharging()) {
-            if (wex.getMainHandItem().isEmpty()) {
+        if (renderState.isCharging) {
+            if (renderState.getMainHandItemStack().isEmpty()) {
                 this.rightArm.xRot = ((float) Math.PI * 1.5F);
                 this.leftArm.xRot = ((float) Math.PI * 1.5F);
-            } else if (wex.getMainArm() == HumanoidArm.RIGHT) {
+            } else if (renderState.mainArm == HumanoidArm.RIGHT) {
                 this.rightArm.xRot = ((float) Math.PI * 1.2F);
             } else {
                 this.leftArm.xRot = ((float) Math.PI * 1.2F);
@@ -66,7 +59,7 @@ public class WexModel extends HumanoidModel<Wex> {
         this.leftWing.z = 2.0F;
         this.rightWing.y = 1.0F;
         this.leftWing.y = 1.0F;
-        this.rightWing.yRot = f + Mth.cos(ageInTicks * 45.836624F * ((float) Math.PI / 180F)) * (float) Math.PI * 0.05F;
+        this.rightWing.yRot = f + Mth.cos(renderState.ageInTicks * 45.836624F * ((float) Math.PI / 180F)) * (float) Math.PI * 0.05F;
         this.leftWing.yRot = -this.rightWing.yRot;
         this.leftWing.zRot = -f;
         this.leftWing.xRot = f;

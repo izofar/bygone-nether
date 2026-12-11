@@ -118,8 +118,7 @@ public class ShieldGoal<T extends Mob & IShieldedMob> extends Goal {
     protected void findTarget() {
         LivingEntity potentialTarget;
         if (this.targetType != Player.class && this.targetType != ServerPlayer.class) {
-            potentialTarget = this.mob
-                    .level()
+            potentialTarget = getServerLevel(this.mob)
                     .getNearestEntity(
                             this.mob
                                     .level()
@@ -133,8 +132,7 @@ public class ShieldGoal<T extends Mob & IShieldedMob> extends Goal {
                             this.mob.getEyeY(),
                             this.mob.getZ());
         } else {
-            potentialTarget = this.mob
-                    .level()
+            potentialTarget = getServerLevel(this.mob)
                     .getNearestPlayer(this.targetConditions, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
         }
         this.target = targetDrawnBow(potentialTarget) ? potentialTarget : null;

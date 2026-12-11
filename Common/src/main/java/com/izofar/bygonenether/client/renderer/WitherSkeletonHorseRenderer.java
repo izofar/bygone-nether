@@ -1,21 +1,20 @@
 package com.izofar.bygonenether.client.renderer;
 
 import com.izofar.bygonenether.BygoneNether;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.UndeadHorseRenderer;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.client.renderer.entity.state.EquineRenderState;
+import net.minecraft.resources.Identifier;
 
 public class WitherSkeletonHorseRenderer extends UndeadHorseRenderer {
-    private static final ResourceLocation TEXTURE_LOCATION = BygoneNether.id("textures/entity/wither/wither_skeleton_horse.png");
+    private static final Identifier TEXTURE_LOCATION = BygoneNether.id("textures/entity/wither/wither_skeleton_horse.png");
 
     public WitherSkeletonHorseRenderer(EntityRendererProvider.Context context) {
-        super(context, ModelLayers.SKELETON_HORSE);
+        super(context, UndeadHorseRenderer.Type.SKELETON);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(AbstractHorse horse) {
+    public Identifier getTextureLocation(EquineRenderState renderState) {
         return TEXTURE_LOCATION;
     }
 }

@@ -1,14 +1,14 @@
 package com.izofar.bygonenether.client.model;
 
-import com.izofar.bygonenether.entity.WarpedEnderMan;
-import net.minecraft.client.model.EndermanModel;
+import com.izofar.bygonenether.client.renderer.state.WarpedEndermanRenderState;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.monster.enderman.EndermanModel;
 import net.minecraft.util.Mth;
 
-public class WarpedEndermanModel extends EndermanModel<WarpedEnderMan> {
+public class WarpedEndermanModel extends EndermanModel<WarpedEndermanRenderState> {
     private final ModelPart stemBody;
 
     public WarpedEndermanModel(ModelPart root) {
@@ -20,13 +20,14 @@ public class WarpedEndermanModel extends EndermanModel<WarpedEnderMan> {
         MeshDefinition meshdefinition = HumanoidModel.createMesh(CubeDeformation.NONE, -14.0F);
         PartDefinition partdefinition = meshdefinition.getRoot();
         PartPose partpose = PartPose.offset(0.0F, -13.0F, 0.0F);
-        partdefinition.addOrReplaceChild(
+        // the hat is a child of the head, as the humanoid model expects
+        PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), partpose);
+        head.addOrReplaceChild(
                 "hat",
                 CubeListBuilder.create()
                         .texOffs(0, 16)
                         .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(-0.5F)),
-                partpose);
-        partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), partpose);
+                PartPose.ZERO);
         PartDefinition body = partdefinition.addOrReplaceChild(
                 "body",
                 CubeListBuilder.create().texOffs(32, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
@@ -65,15 +66,9 @@ public class WarpedEndermanModel extends EndermanModel<WarpedEnderMan> {
     }
 
     @Override
-    public void setupAnim(
-            WarpedEnderMan warpedEnderMan,
-            float limbSwing,
-            float limbSwingAmount,
-            float ageInTicks,
-            float netHeadYaw,
-            float headPitch) {
-        super.setupAnim(warpedEnderMan, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        float f = ageInTicks / 60.0F;
+    public void setupAnim(WarpedEndermanRenderState renderState) {
+        super.setupAnim(renderState);
+        float f = renderState.ageInTicks / 60.0F;
         float degreesToRadians = (float) (Math.PI / 180F);
         this.stemBody.yRot = degreesToRadians * Mth.sin(f * 3.5F) * 5.0F;
     }

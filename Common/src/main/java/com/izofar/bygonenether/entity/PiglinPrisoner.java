@@ -14,8 +14,8 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,6 +24,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -47,19 +49,20 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob, InventoryCarrier {
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING_CROSSBOW = SynchedEntityData.defineId(PiglinPrisoner.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_DANCING = SynchedEntityData.defineId(PiglinPrisoner.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Optional<UUID>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(PiglinPrisoner.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(PiglinPrisoner.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     // resolved lazily: the custom sensor type holder is only bound once registration has finished
     protected static final Supplier<ImmutableList<SensorType<? extends Sensor<? super PiglinPrisoner>>>> SENSOR_TYPES = Suppliers.memoize(() -> ImmutableList.of(
             SensorType.NEAREST_LIVING_ENTITIES,
@@ -115,7 +118,7 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     public static boolean checkPiglinSpawnRules(
             EntityType<? extends AbstractPiglin> piglin,
             LevelAccessor level,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             BlockPos pos,
             RandomSource random) {
         return !level.getBlockState(pos.below()).is(Blocks.NETHER_WART_BLOCK);
@@ -124,43 +127,42 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide && !this.hasTempter && this.getTempter() != null) {
+        if (this.level().isClientSide() && !this.hasTempter && this.getTempter() != null) {
             this.hasTempter = true;
             this.spawnHeartParticles();
         }
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("TimeBeingRescued", this.timeBeingRescued);
-        compoundTag.putBoolean("IsBeingRescued", this.isBeingRescued);
-        if (this.getTempterUUID() != null) {
-            compoundTag.putUUID("Tempter", this.getTempterUUID());
-        }
-        this.writeInventoryToTag(compoundTag, this.registryAccess());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("TimeBeingRescued", this.timeBeingRescued);
+        output.putBoolean("IsBeingRescued", this.isBeingRescued);
+        output.storeNullable("Tempter", UUIDUtil.CODEC, this.getTempterUUID());
+        this.writeInventoryToTag(output);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.timeBeingRescued = compoundTag.getInt("TimeBeingRescued");
-        this.isBeingRescued = compoundTag.getBoolean("IsBeingRescued");
-        if (compoundTag.hasUUID("Tempter")) {
-            this.setTempterUUID(compoundTag.getUUID("Tempter"));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.timeBeingRescued = input.getIntOr("TimeBeingRescued", 0);
+        this.isBeingRescued = input.getBooleanOr("IsBeingRescued", false);
+        input.read("Tempter", UUIDUtil.CODEC).ifPresent(uuid -> {
+            this.setTempterUUID(uuid);
             this.hasTempter = true;
             // the tempting player is resolved from the uuid every tick in customServerAiStep, players are usually
             // not loaded yet at this point
-        }
-        this.readInventoryFromTag(compoundTag, this.registryAccess());
+        });
+        this.readInventoryFromTag(input);
     }
 
     @Override
-    protected void customServerAiStep() {
-        this.level().getProfiler().push("piglinBrain");
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("piglinBrain");
         this.refreshTempter();
-        this.getBrain().tick((ServerLevel) this.level(), this);
-        this.level().getProfiler().pop();
+        this.getBrain().tick(level, this);
+        profiler.pop();
         PiglinPrisonerAi.updateActivity(this);
         if (this.isBeingRescued) {
             this.timeBeingRescued++;
@@ -172,13 +174,13 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
             this.playConvertedSound();
             this.finishRescue();
         }
-        super.customServerAiStep();
+        super.customServerAiStep(level);
     }
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
-        this.inventory.removeAllItems().forEach(this::spawnAtLocation);
+        this.inventory.removeAllItems().forEach(itemStack -> this.spawnAtLocation(level, itemStack));
     }
 
     public void addToInventory(ItemStack stack) {
@@ -202,11 +204,6 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
                 .add(Attributes.MAX_HEALTH, 24.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.35)
                 .add(Attributes.ATTACK_DAMAGE, 6.0);
-    }
-
-    @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return false;
     }
 
     @Override
@@ -234,7 +231,7 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
         InteractionResult interactionresult = super.mobInteract(player, hand);
         if (interactionresult.consumesAction()) {
             return interactionresult;
-        } else if (!this.level().isClientSide) {
+        } else if (!this.level().isClientSide()) {
             return PiglinPrisonerAi.mobInteract(this, player, hand);
         } else {
             boolean flag = PiglinPrisonerAi.canAdmire(this, player.getItemInHand(hand))
@@ -244,14 +241,14 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    protected int getBaseExperienceReward(ServerLevel level) {
         return this.xpReward;
     }
 
     @Override
     protected void finishConversion(ServerLevel serverlevel) {
         PiglinPrisonerAi.cancelAdmiring(this);
-        this.inventory.removeAllItems().forEach(this::spawnAtLocation);
+        this.inventory.removeAllItems().forEach(itemStack -> this.spawnAtLocation(serverlevel, itemStack));
         super.finishConversion(serverlevel);
     }
 
@@ -275,8 +272,8 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem item) {
-        return item == Items.CROSSBOW;
+    public boolean canUseNonMeleeWeapon(ItemStack stack) {
+        return stack.is(Items.CROSSBOW);
     }
 
     @Override
@@ -315,16 +312,12 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean isHurt = super.hurt(source, amount);
-        if (this.level().isClientSide) {
-            return false;
-        } else {
-            if (isHurt && source.getEntity() instanceof LivingEntity) {
-                PiglinPrisonerAi.wasHurtBy(this, (LivingEntity) source.getEntity());
-            }
-            return isHurt;
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean isHurt = super.hurtServer(level, source, amount);
+        if (isHurt && source.getEntity() instanceof LivingEntity) {
+            PiglinPrisonerAi.wasHurtBy(this, (LivingEntity) source.getEntity());
         }
+        return isHurt;
     }
 
     public void holdInOffHand(ItemStack itemStack) {
@@ -337,8 +330,8 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemstack) {
-        return Platform.INSTANCE.canMobGrief(this.level(), this)
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemstack) {
+        return Platform.INSTANCE.canMobGrief(level, this)
                 && this.canPickUpLoot()
                 && PiglinPrisonerAi.wantsToPickup(this, itemstack);
     }
@@ -346,11 +339,11 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     public boolean canReplaceCurrentItem(ItemStack itemStack) {
         EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemStack);
         ItemStack itemInSlot = this.getItemBySlot(equipmentSlot);
-        return this.canReplaceCurrentItem(itemStack, itemInSlot);
+        return this.canReplaceCurrentItem(itemStack, itemInSlot, equipmentSlot);
     }
 
     @Override
-    protected boolean canReplaceCurrentItem(ItemStack candidate, ItemStack existing) {
+    protected boolean canReplaceCurrentItem(ItemStack candidate, ItemStack existing, EquipmentSlot slot) {
         if (EnchantmentHelper.has(existing, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
             return false;
         } else {
@@ -362,20 +355,20 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
                 return false;
             } else {
                 return (!this.isAdult() || candidate.is(Items.CROSSBOW) || !existing.is(Items.CROSSBOW))
-                        && super.canReplaceCurrentItem(candidate, existing);
+                        && super.canReplaceCurrentItem(candidate, existing, slot);
             }
         }
     }
 
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
         this.onItemPickup(itemEntity);
         PiglinPrisonerAi.pickUpItem(this, itemEntity);
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.level().isClientSide
+        return this.level().isClientSide()
                 ? null
                 : PiglinPrisonerAi.getSoundForCurrentActivity(this).orElse(null);
     }
@@ -417,11 +410,11 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
 
     @Nullable
     public UUID getTempterUUID() {
-        return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
+        return this.entityData.get(DATA_OWNERUUID_ID).map(EntityReference::getUUID).orElse(null);
     }
 
     public void setTempterUUID(@Nullable UUID uuid) {
-        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uuid));
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uuid).map(EntityReference::of));
     }
 
     public void spawnHeartParticles() {
@@ -472,13 +465,10 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
         PiglinPrisonerAi.throwItems(this, Collections.singletonList(new ItemStack(ModItems.GILDED_NETHERITE_SHIELD.value())));
         EntityType<? extends Mob> entityType = ModLists.PIGLIN_PRISONER_CONVERSIONS
                 .getRandom(this.random)
-                .map(entry -> entry.getData().get())
+                .map(Supplier::get)
                 .orElse(null);
         if (entityType != null) {
-            Mob mob = this.convertTo(entityType, true);
-            if (mob != null) {
-                mob.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200));
-            }
+            this.convertTo(entityType, ConversionParams.single(this, true, true), mob -> mob.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200)));
         }
     }
 }

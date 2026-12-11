@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "bygonenether:cracked_withered_blackstone"
-  },
+  "ingredient": "bygonenether:cracked_withered_blackstone",
   "result": {
     "id": "bygonenether:cracked_withered_blackstone_vertical_slab",
     "count": 2

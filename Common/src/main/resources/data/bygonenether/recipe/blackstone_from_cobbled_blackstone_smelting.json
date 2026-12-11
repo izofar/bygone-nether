@@ -1,8 +1,6 @@
 {
   "type": "minecraft:smelting",
-  "ingredient": {
-    "item": "bygonenether:cobbled_blackstone"
-  },
+  "ingredient": "bygonenether:cobbled_blackstone",
   "result": {
     "id": "minecraft:blackstone"
   },

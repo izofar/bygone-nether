@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
@@ -15,8 +16,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -34,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class NetheriteBellBlock extends BaseEntityBlock {
     public static final MapCodec<NetheriteBellBlock> CODEC = simpleCodec(NetheriteBellBlock::new);
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<BellAttachType> ATTACHMENT = BlockStateProperties.BELL_ATTACHMENT;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final VoxelShape NORTH_SOUTH_FLOOR_SHAPE = Block.box(0.0D, 0.0D, 4.0D, 16.0D, 16.0D, 12.0D);
@@ -70,7 +72,7 @@ public class NetheriteBellBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean isMoving) {
         boolean bl = level.hasNeighborSignal(pos);
         if (bl != state.getValue(POWERED)) {
             if (bl) {
@@ -81,7 +83,7 @@ public class NetheriteBellBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
+    protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         Entity entity = projectile.getOwner();
         Player player = entity instanceof Player ? (Player) entity : null;
         this.onHit(level, state, hit, player, true);
@@ -90,7 +92,7 @@ public class NetheriteBellBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         return this.onHit(level, state, hitResult, player, true)
-                ? InteractionResult.sidedSuccess(level.isClientSide)
+                ? InteractionResult.SUCCESS
                 : InteractionResult.PASS;
     }
 
@@ -130,7 +132,7 @@ public class NetheriteBellBlock extends BaseEntityBlock {
 
     public boolean attemptToRing(@Nullable Entity entity, Level level, BlockPos pos, @Nullable Direction direction) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (!level.isClientSide && blockEntity instanceof NetheriteBellBlockEntity bellBlockEntity) {
+        if (!level.isClientSide() && blockEntity instanceof NetheriteBellBlockEntity bellBlockEntity) {
             if (direction == null) {
                 direction = level.getBlockState(pos).getValue(FACING);
             }
@@ -218,13 +220,15 @@ public class NetheriteBellBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockState updateShape(
+    protected BlockState updateShape(
             BlockState state,
-            Direction direction,
-            BlockState neighborState,
-            LevelAccessor level,
+            LevelReader level,
+            ScheduledTickAccess scheduledTickAccess,
             BlockPos currentPos,
-            BlockPos neighborPos) {
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random) {
         BellAttachType bellAttachType = state.getValue(ATTACHMENT);
         Direction direction2 = getConnectedDirection(state).getOpposite();
         if (direction2 == direction
@@ -243,12 +247,12 @@ public class NetheriteBellBlock extends BaseEntityBlock {
                     return state.setValue(ATTACHMENT, BellAttachType.DOUBLE_WALL);
                 }
             }
-            return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+            return super.updateShape(state, level, scheduledTickAccess, currentPos, direction, neighborPos, neighborState, random);
         }
     }
 
     @Override
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         Direction direction = getConnectedDirection(state).getOpposite();
         return direction == Direction.UP
                 ? Block.canSupportCenter(level, pos.above(), Direction.DOWN)
@@ -275,11 +279,11 @@ public class NetheriteBellBlock extends BaseEntityBlock {
         return createTickerHelper(
                 blockEntityType,
                 ModEntityTypes.NETHERITE_BELL.value(),
-                level.isClientSide ? NetheriteBellBlockEntity::clientTick : NetheriteBellBlockEntity::serverTick);
+                level.isClientSide() ? NetheriteBellBlockEntity::clientTick : NetheriteBellBlockEntity::serverTick);
     }
 
     @Override
-    public boolean isPathfindable(BlockState state, PathComputationType type) {
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
 }

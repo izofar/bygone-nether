@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "bygonenether:cracked_withered_blackstone_vertical_slab"
-    }
+    "bygonenether:cracked_withered_blackstone_vertical_slab"
   ],
   "result": {
     "id": "bygonenether:cracked_withered_blackstone_slab",

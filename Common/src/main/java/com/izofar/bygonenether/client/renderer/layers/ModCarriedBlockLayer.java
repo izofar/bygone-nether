@@ -2,36 +2,23 @@ package com.izofar.bygonenether.client.renderer.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.model.EndermanModel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.EndermanRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class ModCarriedBlockLayer<T extends EnderMan, M extends EndermanModel<T>> extends RenderLayer<T, M> {
-    private final BlockRenderDispatcher blockRenderer;
+public class ModCarriedBlockLayer<S extends EndermanRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
 
-    public ModCarriedBlockLayer(RenderLayerParent<T, M> layer, BlockRenderDispatcher blockRenderer) {
+    public ModCarriedBlockLayer(RenderLayerParent<S, M> layer) {
         super(layer);
-        this.blockRenderer = blockRenderer;
     }
 
     @Override
-    public void render(
-            PoseStack poseStack,
-            MultiBufferSource buffer,
-            int packedLight,
-            T livingEntity,
-            float limbSwing,
-            float limbSwingAmount,
-            float partialTicks,
-            float ageInTicks,
-            float netHeadYaw,
-            float headPitch) {
-        BlockState blockstate = livingEntity.getCarriedBlock();
+    public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
+        BlockState blockstate = renderState.carriedBlock;
         if (blockstate != null) {
             poseStack.pushPose();
             poseStack.translate(0.0D, 0.6875D, -0.75D);
@@ -40,7 +27,7 @@ public class ModCarriedBlockLayer<T extends EnderMan, M extends EndermanModel<T>
             poseStack.translate(0.25D, 0.1875D, 0.25D);
             poseStack.scale(-0.5F, -0.5F, 0.5F);
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            this.blockRenderer.renderSingleBlock(blockstate, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+            nodeCollector.submitBlock(poseStack, blockstate, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
             poseStack.popPose();
         }
     }

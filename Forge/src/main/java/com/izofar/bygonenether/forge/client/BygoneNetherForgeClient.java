@@ -1,19 +1,17 @@
 package com.izofar.bygonenether.forge.client;
 
 import com.izofar.bygonenether.client.BygoneNetherClient;
+import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 public final class BygoneNetherForgeClient {
 
     private BygoneNetherForgeClient() {}
 
-    public static void init(IEventBus modEventBus) {
-        modEventBus.addListener(BygoneNetherForgeClient::onRegisterRenderers);
-        modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(BygoneNetherClient::registerItemProperties));
-        modEventBus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(BygoneNetherClient.GILDED_NETHERITE_SHIELD_RENDERER));
+    public static void init() {
+        EntityRenderersEvent.RegisterRenderers.BUS.addListener(BygoneNetherForgeClient::onRegisterRenderers);
+        // Forge has no hook for item special model renderers, so the codec goes straight into the vanilla id mapper (opened by the access widener)
+        BygoneNetherClient.registerSpecialModelRenderers(SpecialModelRenderers.ID_MAPPER::put);
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

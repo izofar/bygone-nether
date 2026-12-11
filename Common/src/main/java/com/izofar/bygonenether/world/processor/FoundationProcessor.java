@@ -50,7 +50,7 @@ public class FoundationProcessor extends StructureProcessor {
             BlockPos.MutableBlockPos cursor = info.pos().mutable();
             for (int depth = 0; depth < this.maxDepth; depth++) {
                 cursor.move(Direction.DOWN);
-                if (cursor.getY() <= level.getMinBuildHeight() || (box != null && !box.isInside(cursor))) break;
+                if (cursor.getY() <= level.getMinY() || (box != null && !box.isInside(cursor))) break;
                 BlockState existing = level.getBlockState(cursor);
                 if (!existing.isAir()
                         && !existing.canBeReplaced()

@@ -1,8 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "bygonenether:warped_nether_bricks"
-  },
+  "ingredient": "bygonenether:warped_nether_bricks",
   "result": {
     "id": "bygonenether:chiseled_warped_nether_bricks",
     "count": 1

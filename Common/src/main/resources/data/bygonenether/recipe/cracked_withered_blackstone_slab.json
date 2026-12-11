@@ -4,9 +4,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "bygonenether:cracked_withered_blackstone"
-    }
+    "#": "bygonenether:cracked_withered_blackstone"
   },
   "result": {
     "id": "bygonenether:cracked_withered_blackstone_slab",

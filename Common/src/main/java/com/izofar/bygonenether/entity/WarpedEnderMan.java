@@ -6,7 +6,6 @@ import com.izofar.bygonenether.init.ModSounds;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,8 +17,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
@@ -35,6 +34,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class WarpedEnderMan extends EnderMan {
     // looked up lazily, the sound events aren't bound yet when this class loads
@@ -88,7 +89,7 @@ public class WarpedEnderMan extends EnderMan {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.shearCooldownCounter > 0) {
                 this.shearCooldownCounter--;
             } else if (this.shearCooldownCounter < 0) {
@@ -97,10 +98,7 @@ public class WarpedEnderMan extends EnderMan {
 
             if (this.toConvertToEnderman) {
                 this.toConvertToEnderman = false;
-                EnderMan enderman = this.convertTo(EntityType.ENDERMAN, false);
-                if (enderman != null) {
-                    this.playShearSound(enderman);
-                }
+                this.convertTo(EntityType.ENDERMAN, ConversionParams.single(this, false, false), this::playShearSound);
             }
         }
     }
@@ -121,15 +119,15 @@ public class WarpedEnderMan extends EnderMan {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("Variant", this.variant.ordinal());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Variant", this.variant.ordinal());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.setVariant(VARIANTS[Mth.clamp(tag.getInt("Variant"), 0, VARIANTS.length - 1)]);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setVariant(VARIANTS[Mth.clamp(input.getIntOr("Variant", 0), 0, VARIANTS.length - 1)]);
     }
 
     public WarpedEnderManVariant getVariant() {
@@ -147,11 +145,11 @@ public class WarpedEnderMan extends EnderMan {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.is(Items.SHEARS)) {
-            if (this.isReadyForShearing() && !this.level().isClientSide) {
+            if (this.isReadyForShearing() && !this.level().isClientSide()) {
                 boolean flag = this.toConvertToEnderman;
                 this.shearWarp();
                 this.gameEvent(GameEvent.SHEAR, player);
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, hand);
                 if (this.toConvertToEnderman && !flag && player instanceof ServerPlayer serverPlayer) {
                     CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer, this);
                 }

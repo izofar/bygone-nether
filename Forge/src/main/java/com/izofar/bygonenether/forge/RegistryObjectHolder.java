@@ -7,7 +7,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -39,7 +39,7 @@ final class RegistryObjectHolder<T> implements Holder<T> {
     }
 
     @Override
-    public boolean is(ResourceLocation location) {
+    public boolean is(Identifier location) {
         return this.registryObject.getId().equals(location);
     }
 

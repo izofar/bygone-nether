@@ -5,12 +5,8 @@
     "WN"
   ],
   "key": {
-    "W": {
-      "item": "minecraft:warped_roots"
-    },
-    "N": {
-      "item": "minecraft:nether_brick"
-    }
+    "W": "minecraft:warped_roots",
+    "N": "minecraft:nether_brick"
   },
   "result": {
     "id": "bygonenether:warped_nether_bricks"

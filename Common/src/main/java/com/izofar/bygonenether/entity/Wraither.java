@@ -2,19 +2,20 @@ package com.izofar.bygonenether.entity;
 
 import com.izofar.bygonenether.init.ModEntityTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.scores.PlayerTeam;
 
 public class Wraither extends WitherSkeleton {
@@ -35,18 +36,16 @@ public class Wraither extends WitherSkeleton {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("Possessed", this.isPossessed());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Possessed", this.isPossessed());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
         // wraithers from commands or structures have no tag yet and stay possessed
-        if (tag.contains("Possessed")) {
-            this.setPossessed(tag.getBoolean("Possessed"));
-        }
+        this.setPossessed(input.getBooleanOr("Possessed", true));
     }
 
     @Override
@@ -64,8 +63,8 @@ public class Wraither extends WitherSkeleton {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean ret = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean ret = super.hurtServer(level, source, amount);
         if (ret && this.isPossessed() && this.getHealth() < this.getMaxHealth() * DISPOSSESS_HEALTH_FRACTION) {
             this.dispossess();
         }
@@ -76,14 +75,14 @@ public class Wraither extends WitherSkeleton {
         this.setPossessed(false);
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(DISPOSSESSED_SPEED);
         if (this.level() instanceof ServerLevel serverLevel) {
-            Wex wex = ModEntityTypes.WEX.value().create(serverLevel);
+            Wex wex = ModEntityTypes.WEX.value().create(serverLevel, EntitySpawnReason.MOB_SUMMONED);
             if (wex != null) {
                 BlockPos above = this.blockPosition().above();
-                wex.moveTo(above, this.yBodyRot, this.xRotO);
+                wex.snapTo(above, this.yBodyRot, this.xRotO);
                 wex.finalizeSpawn(
                         serverLevel,
                         serverLevel.getCurrentDifficultyAt(this.blockPosition()),
-                        MobSpawnType.MOB_SUMMONED,
+                        EntitySpawnReason.MOB_SUMMONED,
                         null);
                 // the freed wex serves the wraither, stays near it and fades after 30 to 120 seconds like a vex
                 wex.setOwner(this);

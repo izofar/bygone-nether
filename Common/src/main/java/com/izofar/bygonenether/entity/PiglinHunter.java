@@ -9,7 +9,8 @@ import com.izofar.bygonenether.util.ShieldHelper;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -27,12 +28,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
 
 public class PiglinHunter extends Piglin implements IShieldedMob {
     private static final EntityDataAccessor<Boolean> DATA_IS_SHIELDED = SynchedEntityData.defineId(PiglinHunter.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SHIELD_HAND = SynchedEntityData.defineId(PiglinHunter.class, EntityDataSerializers.BOOLEAN); // True for Main Hand, False for Offhand
     private static final EntityDataAccessor<Integer> DATA_SHIELD_COOLDOWN = SynchedEntityData.defineId(PiglinHunter.class, EntityDataSerializers.INT);
-    private static final ResourceLocation SPEED_MODIFIER_ATTACKING_ID = BygoneNether.id("shielded_speed_penalty");
+    private static final Identifier SPEED_MODIFIER_ATTACKING_ID = BygoneNether.id("shielded_speed_penalty");
     private static final AttributeModifier SPEED_MODIFIER_BLOCKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_ID, -0.1, AttributeModifier.Operation.ADD_VALUE);
     private static final float SHIELDED_BASE_PROBABILITY = 0.35F;
     private static final float GILDED_SHIELDED_BASE_PROBABILITY = 0.05F;
@@ -40,6 +42,7 @@ public class PiglinHunter extends Piglin implements IShieldedMob {
 
     public PiglinHunter(EntityType<? extends AbstractPiglin> entityType, Level level) {
         super(entityType, level);
+        this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
     }
 
     @Override
@@ -51,7 +54,7 @@ public class PiglinHunter extends Piglin implements IShieldedMob {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.decrementShieldCooldown();
         }
     }
@@ -76,13 +79,24 @@ public class PiglinHunter extends Piglin implements IShieldedMob {
         }
     }
 
+    // nothing in the offhand ever drops, not even gold picked up for admiring
+
     @Override
-    protected float getEquipmentDropChance(EquipmentSlot slot) {
-        if (slot == EquipmentSlot.OFFHAND) {
-            return 0.0F;
-        } else {
-            return super.getEquipmentDropChance(slot);
+    public void setDropChance(EquipmentSlot slot, float dropChance) {
+        super.setDropChance(slot, slot == EquipmentSlot.OFFHAND ? 0.0F : dropChance);
+    }
+
+    @Override
+    public void setGuaranteedDrop(EquipmentSlot slot) {
+        if (slot != EquipmentSlot.OFFHAND) {
+            super.setGuaranteedDrop(slot);
         }
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
     }
 
     @Override
@@ -95,11 +109,11 @@ public class PiglinHunter extends Piglin implements IShieldedMob {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack itemStack) {
         if (this.isHoldingShieldInOffhand() && isBarterItem(itemStack)) {
             return false;
         }
-        return super.wantsToPickUp(itemStack);
+        return super.wantsToPickUp(level, itemStack);
     }
 
     private static boolean isBarterItem(ItemStack itemStack) {
@@ -115,7 +129,7 @@ public class PiglinHunter extends Piglin implements IShieldedMob {
         if (!this.isUsingShield()) {
             super.knockback(strength, x, z);
         } else {
-            this.playSound(SoundEvents.SHIELD_BLOCK, 1.0F, 0.8F + this.level().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.8F + this.level().random.nextFloat() * 0.4F);
         }
     }
 

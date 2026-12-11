@@ -9,17 +9,13 @@ import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -37,16 +33,6 @@ public final class NeoForgePlatform implements Platform {
         DeferredRegister<T> register = (DeferredRegister<T>)
                 REGISTERS.computeIfAbsent(registryKey, key -> DeferredRegister.create(registryKey, BygoneNether.MODID));
         return register.register(path, factory);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    public Item createSpawnEgg(
-            Holder<? extends EntityType<? extends Mob>> entityType,
-            int backgroundColor,
-            int highlightColor,
-            Item.Properties properties) {
-        return new DeferredSpawnEggItem(() -> (EntityType<? extends Mob>) entityType.value(), backgroundColor, highlightColor, properties);
     }
 
     @Override
@@ -70,12 +56,7 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
-    public boolean canDisableShield(ItemStack itemStack, ItemStack shieldItemStack, LivingEntity livingEntity, LivingEntity attacker) {
-        return itemStack.canDisableShield(shieldItemStack, livingEntity, attacker);
-    }
-
-    @Override
-    public boolean canMobGrief(Level level, Entity entity) {
+    public boolean canMobGrief(ServerLevel level, Entity entity) {
         return EventHooks.canEntityGrief(level, entity);
     }
 }

@@ -17,7 +17,7 @@ public abstract class ModCreativeModeTabs {
                     .holders()
                     .lookupOrThrow(Registries.ITEM)
                     .listElements()
-                    .filter(holder -> holder.key().location().getNamespace().equals(BygoneNether.MODID))
+                    .filter(holder -> holder.key().identifier().getNamespace().equals(BygoneNether.MODID))
                     .filter(holder -> !ModItems.isHiddenFromCreativeTab(holder.key()))
                     .forEach(holder -> output.accept(new ItemStack(holder))))
             .build());

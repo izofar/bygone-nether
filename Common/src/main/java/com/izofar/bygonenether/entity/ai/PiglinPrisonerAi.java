@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
@@ -97,7 +98,7 @@ public class PiglinPrisonerAi extends PiglinAi {
                 10,
                 ImmutableList.of(
                         SetEntityLookTarget.create(PiglinPrisonerAi::isPlayerHoldingLovedItem, 14.0F),
-                        StartAttacking.create(AbstractPiglin::isAdult, PiglinPrisonerAi::findNearestValidAttackTarget),
+                        StartAttacking.<PiglinPrisoner>create((level, piglin) -> piglin.isAdult(), PiglinPrisonerAi::findNearestValidAttackTarget),
                         avoidRepellent(),
                         createIdleLookBehaviors(),
                         createIdleMovementBehaviors(),
@@ -109,7 +110,7 @@ public class PiglinPrisonerAi extends PiglinAi {
                 Activity.FIGHT,
                 10,
                 ImmutableList.<BehaviorControl<? super PiglinPrisoner>>of(
-                        StopAttackingIfTargetInvalid.create((target) -> !isNearestValidAttackTarget(piglinPrisoner, target)),
+                        StopAttackingIfTargetInvalid.create((level, target) -> !isNearestValidAttackTarget(level, piglinPrisoner, target)),
                         BehaviorBuilder.triggerIf(PiglinPrisonerAi::hasCrossbow, BackUpIfTooClose.create(5, 0.75F)),
                         SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.0F),
                         MeleeAttack.create(20),
@@ -125,7 +126,7 @@ public class PiglinPrisonerAi extends PiglinAi {
                 ImmutableList.of(
                         avoidRepellent(),
                         SetEntityLookTarget.create(PiglinPrisonerAi::isPlayerHoldingLovedItem, 14.0F),
-                        StartAttacking.create(AbstractPiglin::isAdult, PiglinPrisonerAi::findNearestValidAttackTarget),
+                        StartAttacking.<PiglinPrisoner>create((level, piglin) -> piglin.isAdult(), PiglinPrisonerAi::findNearestValidAttackTarget),
                         BehaviorBuilder.triggerIf(
                                 PiglinPrisoner::isDancing,
                                 GoToTargetLocation.create(MemoryModuleType.CELEBRATE_LOCATION, 2, 1.0F)),
@@ -249,14 +250,14 @@ public class PiglinPrisonerAi extends PiglinAi {
             admireGoldItem(piglinPrisoner);
         } else if (isFood(itemstack) && !hasEatenRecently(piglinPrisoner)) {
             eat(piglinPrisoner);
-        } else if (piglinPrisoner.equipItemIfPossible(itemstack).isEmpty()) {
+        } else if (piglinPrisoner.equipItemIfPossible((ServerLevel) piglinPrisoner.level(), itemstack).isEmpty()) {
             putInInventory(piglinPrisoner, itemstack);
         }
     }
 
     public static void holdInOffhand(PiglinPrisoner piglinPrisoner, ItemStack stack) {
         if (isHoldingItemInOffHand(piglinPrisoner)) {
-            piglinPrisoner.spawnAtLocation(piglinPrisoner.getItemInHand(InteractionHand.OFF_HAND));
+            piglinPrisoner.spawnAtLocation((ServerLevel) piglinPrisoner.level(), piglinPrisoner.getItemInHand(InteractionHand.OFF_HAND));
         }
         piglinPrisoner.holdInOffHand(stack);
     }
@@ -279,7 +280,7 @@ public class PiglinPrisonerAi extends PiglinAi {
         if (shouldThrowItems && isPiglinCurrency) {
             putInInventory(piglinPrisoner, itemstack);
         } else if (!isPiglinCurrency) {
-            boolean flag1 = !piglinPrisoner.equipItemIfPossible(itemstack).isEmpty();
+            boolean flag1 = !piglinPrisoner.equipItemIfPossible((ServerLevel) piglinPrisoner.level(), itemstack).isEmpty();
             if (!flag1) {
                 throwItems(piglinPrisoner, Collections.singletonList(itemstack));
             }
@@ -322,7 +323,7 @@ public class PiglinPrisonerAi extends PiglinAi {
 
     public static void cancelAdmiring(PiglinPrisoner piglinPrisoner) {
         if (isAdmiringItem(piglinPrisoner) && !piglinPrisoner.getOffhandItem().isEmpty()) {
-            piglinPrisoner.spawnAtLocation(piglinPrisoner.getOffhandItem());
+            piglinPrisoner.spawnAtLocation((ServerLevel) piglinPrisoner.level(), piglinPrisoner.getOffhandItem());
             piglinPrisoner.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         }
     }
@@ -351,8 +352,8 @@ public class PiglinPrisonerAi extends PiglinAi {
         return stack.is(ItemTags.PIGLIN_LOVED);
     }
 
-    private static boolean isNearestValidAttackTarget(PiglinPrisoner piglinPrisoner, LivingEntity target) {
-        return findNearestValidAttackTarget(piglinPrisoner)
+    private static boolean isNearestValidAttackTarget(ServerLevel level, PiglinPrisoner piglinPrisoner, LivingEntity target) {
+        return findNearestValidAttackTarget(level, piglinPrisoner)
                 .filter((potentialTarget) -> potentialTarget == target)
                 .isPresent();
     }
@@ -367,13 +368,13 @@ public class PiglinPrisonerAi extends PiglinAi {
         }
     }
 
-    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(PiglinPrisoner piglinPrisoner) {
+    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(ServerLevel level, PiglinPrisoner piglinPrisoner) {
         Brain<PiglinPrisoner> brain = piglinPrisoner.getBrain();
         if (isNearZombified(piglinPrisoner)) {
             return Optional.empty();
         } else {
             Optional<LivingEntity> optional = BehaviorUtils.getLivingEntityFromUUIDMemory(piglinPrisoner, MemoryModuleType.ANGRY_AT);
-            if (optional.isPresent() && Sensor.isEntityAttackableIgnoringLineOfSight(piglinPrisoner, optional.get())) {
+            if (optional.isPresent() && Sensor.isEntityAttackableIgnoringLineOfSight(level, piglinPrisoner, optional.get())) {
                 return optional;
             } else {
                 Optional<Mob> optional1 = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS);
@@ -429,7 +430,7 @@ public class PiglinPrisonerAi extends PiglinAi {
 
     protected static void maybeRetaliate(AbstractPiglin piglin, LivingEntity target) {
         if (!piglin.getBrain().isActive(Activity.AVOID)
-                && Sensor.isEntityAttackableIgnoringLineOfSight(piglin, target)
+                && Sensor.isEntityAttackableIgnoringLineOfSight((ServerLevel) piglin.level(), piglin, target)
                 && !BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(piglin, target, 4.0D)
                 && target.getType() != EntityType.PLAYER) {
             setAngerTarget(piglin, target);
@@ -474,7 +475,7 @@ public class PiglinPrisonerAi extends PiglinAi {
     }
 
     public static void setAngerTarget(AbstractPiglin piglin, LivingEntity target) {
-        if (Sensor.isEntityAttackableIgnoringLineOfSight(piglin, target)) {
+        if (Sensor.isEntityAttackableIgnoringLineOfSight((ServerLevel) piglin.level(), piglin, target)) {
             piglin.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, target.getUUID(), 600L);
         }

@@ -3,13 +3,14 @@ package com.izofar.bygonenether.entity;
 import java.util.Comparator;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -54,7 +55,7 @@ public class Pixlin extends Vex {
     public SpawnGroupData finalizeSpawn(
             ServerLevelAccessor level,
             DifficultyInstance difficulty,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             @Nullable SpawnGroupData spawnGroupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         // a spirit haunts the place it appeared (a spawner, a fossil) instead of drifting off through the walls
@@ -65,7 +66,7 @@ public class Pixlin extends Vex {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack stack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack stack) {
         return false;
     }
 
@@ -79,10 +80,10 @@ public class Pixlin extends Vex {
     public static boolean checkPixlinSpawnRules(
             EntityType<? extends Monster> type,
             ServerLevelAccessor level,
-            MobSpawnType spawnType,
+            EntitySpawnReason spawnType,
             BlockPos pos,
             RandomSource random) {
-        if (spawnType == MobSpawnType.SPAWNER) {
+        if (spawnType == EntitySpawnReason.SPAWNER) {
             return true;
         }
         return Monster.checkMonsterSpawnRules(type, level, spawnType, pos, random)

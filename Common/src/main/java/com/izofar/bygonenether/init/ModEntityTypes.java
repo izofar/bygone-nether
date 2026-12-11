@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public abstract class ModEntityTypes {
 
-    // eye heights and attachment points follow the vanilla mobs each one is based on (vex, enderman, piglin,
-    // wither skeleton, skeleton horse), which 1.20.5+ declares on the builder instead of in the entity class
+    // eye heights, attachment points and peaceful despawning follow the vanilla mobs each one is based on (vex,
+    // enderman, piglin, wither skeleton, skeleton, skeleton horse), which are declared on the builder
 
     public static final Holder<EntityType<Wex>> WEX = ModRegistry.entityType("wex", () -> EntityType.Builder.of(Wex::new, MobCategory.MONSTER)
             .fireImmune()
@@ -31,20 +31,23 @@ public abstract class ModEntityTypes {
             .eyeHeight(0.51875F)
             .passengerAttachments(0.7375F)
             .ridingOffset(0.04F)
-            .clientTrackingRange(8));
+            .clientTrackingRange(8)
+            .notInPeaceful());
     public static final Holder<EntityType<Pixlin>> PIXLIN = ModRegistry.entityType("pixlin", () -> EntityType.Builder.of(Pixlin::new, MobCategory.MONSTER)
             .fireImmune()
             .sized(0.4F, 0.8F)
             .eyeHeight(0.51875F)
             .passengerAttachments(0.7375F)
             .ridingOffset(0.04F)
-            .clientTrackingRange(8));
+            .clientTrackingRange(8)
+            .notInPeaceful());
     public static final Holder<EntityType<WarpedEnderMan>> WARPED_ENDERMAN = ModRegistry.entityType("warped_enderman", () -> EntityType.Builder.of(WarpedEnderMan::new, MobCategory.MONSTER)
             .fireImmune()
             .sized(0.6F, 2.9F)
             .eyeHeight(2.55F)
             .passengerAttachments(2.80625F)
-            .clientTrackingRange(8));
+            .clientTrackingRange(8)
+            .notInPeaceful());
 
     public static final Holder<EntityType<PiglinPrisoner>> PIGLIN_PRISONER = ModRegistry.entityType("piglin_prisoner", () -> EntityType.Builder.of(PiglinPrisoner::new, MobCategory.MONSTER)
             .sized(0.6F, 1.95F)
@@ -65,27 +68,31 @@ public abstract class ModEntityTypes {
             .sized(0.7F, 2.4F)
             .eyeHeight(2.1F)
             .ridingOffset(-0.875F)
-            .clientTrackingRange(8));
+            .clientTrackingRange(8)
+            .notInPeaceful());
     public static final Holder<EntityType<WitherSkeletonKnight>> WITHER_SKELETON_KNIGHT = ModRegistry.entityType("wither_skeleton_knight", () -> EntityType.Builder.of(WitherSkeletonKnight::new, MobCategory.MONSTER)
             .fireImmune()
             .immuneTo(Blocks.WITHER_ROSE)
             .sized(0.7F, 2.4F)
             .eyeHeight(2.1F)
             .ridingOffset(-0.875F)
-            .clientTrackingRange(8));
+            .clientTrackingRange(8)
+            .notInPeaceful());
     public static final Holder<EntityType<Corpor>> CORPOR = ModRegistry.entityType("corpor", () -> EntityType.Builder.of(Corpor::new, MobCategory.MONSTER)
             .fireImmune()
             .immuneTo(Blocks.WITHER_ROSE)
             .sized(0.7F, 2.4F)
             .eyeHeight(2.1F)
             .ridingOffset(-0.875F)
-            .clientTrackingRange(8));
+            .clientTrackingRange(8)
+            .notInPeaceful());
 
     public static final Holder<EntityType<PiglinSkeleton>> PIGLIN_SKELETON = ModRegistry.entityType("piglin_skeleton", () -> EntityType.Builder.of(PiglinSkeleton::new, MobCategory.MONSTER)
             .sized(0.6F, 1.95F)
             .eyeHeight(1.79F)
             .ridingOffset(-0.7F)
-            .clientTrackingRange(8));
+            .clientTrackingRange(8)
+            .notInPeaceful());
 
     public static final Holder<EntityType<WitherSkeletonHorse>> WITHER_SKELETON_HORSE = ModRegistry.entityType("wither_skeleton_horse", () -> EntityType.Builder.of(WitherSkeletonHorse::new, MobCategory.CREATURE)
             .fireImmune()
@@ -99,9 +106,7 @@ public abstract class ModEntityTypes {
             .clientTrackingRange(4)
             .updateInterval(10));
 
-    public static final Holder<BlockEntityType<NetheriteBellBlockEntity>> NETHERITE_BELL = ModRegistry.blockEntityType(
-            "netherite_bell",
-            () -> BlockEntityType.Builder.of(NetheriteBellBlockEntity::new, ModBlocks.NETHERITE_BELL.value()));
+    public static final Holder<BlockEntityType<NetheriteBellBlockEntity>> NETHERITE_BELL = ModRegistry.blockEntityType("netherite_bell", NetheriteBellBlockEntity::new, ModBlocks.NETHERITE_BELL);
 
     public static void register() {}
 

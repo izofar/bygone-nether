@@ -5,8 +5,7 @@
   "package": "com.izofar.bygonenether.mixin",
   "mixins": [
     "ModifyPiglinAi",
-    "ModifyPiglinBruteAi",
-    "NoAxeDisableModShieldMixin"
+    "ModifyPiglinBruteAi"
   ],
   "client": [],
   "injectors": {

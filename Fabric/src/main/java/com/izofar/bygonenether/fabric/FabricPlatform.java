@@ -10,38 +10,24 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public final class FabricPlatform implements Platform {
 
     @Override
     @SuppressWarnings("unchecked")
     public <T> Holder<T> register(ResourceKey<? extends Registry<T>> registryKey, String path, Supplier<? extends T> factory) {
-        Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.get(registryKey.location());
+        Registry<T> registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(registryKey.identifier());
         if (registry == null) {
-            throw new IllegalArgumentException("Unknown registry " + registryKey.location());
+            throw new IllegalArgumentException("Unknown registry " + registryKey.identifier());
         }
         return Registry.registerForHolder(registry, BygoneNether.id(path), factory.get());
-    }
-
-    @Override
-    public Item createSpawnEgg(
-            Holder<? extends EntityType<? extends Mob>> entityType,
-            int backgroundColor,
-            int highlightColor,
-            Item.Properties properties) {
-        return new SpawnEggItem(entityType.value(), backgroundColor, highlightColor, properties);
     }
 
     @Override
@@ -65,12 +51,7 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public boolean canDisableShield(ItemStack itemStack, ItemStack shieldItemStack, LivingEntity livingEntity, LivingEntity attacker) {
-        return itemStack.getItem() instanceof AxeItem;
-    }
-
-    @Override
-    public boolean canMobGrief(Level level, Entity entity) {
-        return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+    public boolean canMobGrief(ServerLevel level, Entity entity) {
+        return level.getGameRules().get(GameRules.MOB_GRIEFING);
     }
 }

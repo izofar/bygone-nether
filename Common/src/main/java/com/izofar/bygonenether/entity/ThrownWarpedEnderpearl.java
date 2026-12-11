@@ -3,20 +3,23 @@ package com.izofar.bygonenether.entity;
 import com.izofar.bygonenether.init.ModEntityTypes;
 import com.izofar.bygonenether.init.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
@@ -27,8 +30,8 @@ public class ThrownWarpedEnderpearl extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public ThrownWarpedEnderpearl(Level level, LivingEntity entity) {
-        super(ModEntityTypes.WARPED_ENDER_PEARL.value(), entity, level);
+    public ThrownWarpedEnderpearl(Level level, LivingEntity entity, ItemStack itemStack) {
+        super(ModEntityTypes.WARPED_ENDER_PEARL.value(), entity, level, itemStack);
     }
 
     @Override
@@ -58,17 +61,17 @@ public class ThrownWarpedEnderpearl extends ThrowableItemProjectile {
                             this.random.nextGaussian());
         }
 
-        if (!this.level().isClientSide && !this.isRemoved()) {
+        if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved()) {
             Entity entity = this.getOwner();
             if (entity instanceof ServerPlayer serverplayer) {
                 if (serverplayer.connection.isAcceptingMessages()
                         && serverplayer.level() == this.level()
                         && !serverplayer.isSleeping()) {
                     if (this.random.nextFloat() < 0.05F
-                            && this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
-                        Endermite endermite = EntityType.ENDERMITE.create(this.level());
+                            && serverLevel.getGameRules().get(GameRules.SPAWN_MOBS)) {
+                        Endermite endermite = EntityType.ENDERMITE.create(serverLevel, EntitySpawnReason.TRIGGERED);
                         if (endermite != null) {
-                            endermite.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
+                            endermite.snapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
                             this.level().addFreshEntity(endermite);
                         }
                     }
@@ -112,12 +115,12 @@ public class ThrownWarpedEnderpearl extends ThrowableItemProjectile {
 
     @Nullable
     @Override
-    public Entity changeDimension(DimensionTransition transition) {
+    public Entity teleport(TeleportTransition transition) {
         Entity entity = this.getOwner();
         if (entity != null
                 && entity.level().dimension() != transition.newLevel().dimension()) {
-            this.setOwner(null);
+            this.setOwner((Entity) null);
         }
-        return super.changeDimension(transition);
+        return super.teleport(transition);
     }
 }

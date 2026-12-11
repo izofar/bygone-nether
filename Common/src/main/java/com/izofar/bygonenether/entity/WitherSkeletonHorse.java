@@ -3,6 +3,7 @@ package com.izofar.bygonenether.entity;
 import com.izofar.bygonenether.entity.ai.PiglinPrisonerAi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -12,7 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.entity.animal.equine.SkeletonHorse;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -33,7 +34,7 @@ public class WitherSkeletonHorse extends SkeletonHorse {
 
     @Override
     public void aiStep() {
-        if (this.level().isClientSide && this.random.nextInt(3) == 0) {
+        if (this.level().isClientSide() && this.random.nextInt(3) == 0) {
             this.level()
                     .addParticle(
                             ParticleTypes.SOUL_FIRE_FLAME,
@@ -62,13 +63,13 @@ public class WitherSkeletonHorse extends SkeletonHorse {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         this.getPassengers().forEach((Entity passenger) -> {
             if (passenger instanceof AbstractPiglin piglin && source.getEntity() instanceof LivingEntity target) {
                 PiglinPrisonerAi.setAngerTarget(piglin, target);
             }
         });
-        return super.hurt(source, amount);
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
@@ -101,7 +102,7 @@ public class WitherSkeletonHorse extends SkeletonHorse {
     private void floatHorse() {
         if (this.isInLava()) {
             CollisionContext collisioncontext = CollisionContext.of(this);
-            if (collisioncontext.isAbove(LiquidBlock.STABLE_SHAPE, this.blockPosition(), true)
+            if (collisioncontext.isAbove(LiquidBlock.SHAPE_STABLE, this.blockPosition(), true)
                     && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.LAVA)) {
                 this.setOnGround(true);
             } else {

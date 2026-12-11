@@ -2,13 +2,12 @@ package com.izofar.bygonenether.entity;
 
 import com.izofar.bygonenether.BygoneNether;
 import com.izofar.bygonenether.entity.ai.goal.ShieldGoal;
-import com.izofar.bygonenether.init.ModItems;
-import com.izofar.bygonenether.platform.Platform;
 import com.izofar.bygonenether.util.ShieldHelper;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -22,11 +21,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob {
 
@@ -54,7 +56,7 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.decrementShieldCooldown();
         }
     }
@@ -68,15 +70,15 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("Disarmored", this.isDisarmored());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Disarmored", this.isDisarmored());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.setDisarmored(tag.getBoolean("Disarmored"));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setDisarmored(input.getBooleanOr("Disarmored", false));
     }
 
     @Override
@@ -103,11 +105,11 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
     }
 
     @Override
-    public boolean hurt(DamageSource source, float damage) {
-        boolean result = super.hurt(source, damage);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean result = super.hurtServer(level, source, damage);
         if (result && !this.isDisarmored() && this.getHealth() < this.getMaxHealth() * BREAK_HEALTH_FRACTION) {
             this.setDisarmored(true);
-            this.playSound(SoundEvents.SHIELD_BREAK, 1.2F, 0.8F + this.level().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.SHIELD_BREAK.value(), 1.2F, 0.8F + this.level().random.nextFloat() * 0.4F);
             AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null) {
                 speed.setBaseValue(DISARMORED_SPEED);
@@ -121,16 +123,17 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
         if (!this.isUsingShield()) {
             super.knockback(strength, x, z);
         } else {
-            this.playSound(SoundEvents.SHIELD_BLOCK, 1.0F, 0.8F + this.level().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.8F + this.level().random.nextFloat() * 0.4F);
         }
     }
 
     @Override
-    protected void blockUsingShield(LivingEntity attacker) {
-        super.blockUsingShield(attacker);
-        // the gilded netherite shield can't be disabled, just like for players
-        if (!this.useItem.is(ModItems.GILDED_NETHERITE_SHIELD)
-                && Platform.INSTANCE.canDisableShield(attacker.getMainHandItem(), this.useItem, this, attacker)) {
+    protected void blockUsingItem(ServerLevel level, LivingEntity attacker) {
+        super.blockUsingItem(level, attacker);
+        // weapons that disable a player's shield (axes) disable the knight's too; the gilded netherite shield can't be
+        // disabled, just like for players
+        BlocksAttacks blocksAttacks = this.useItem.get(DataComponents.BLOCKS_ATTACKS);
+        if (blocksAttacks != null && blocksAttacks.disableCooldownScale() > 0.0F && attacker.getSecondsToDisableBlocking() > 0.0F) {
             this.disableShield();
         }
     }

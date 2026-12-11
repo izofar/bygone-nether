@@ -1,16 +1,17 @@
 package com.izofar.bygonenether.client.renderer.layers;
 
 import com.izofar.bygonenether.BygoneNether;
-import net.minecraft.client.model.EndermanModel;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.client.renderer.entity.state.EndermanRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
-public class ModEnderEyesLayer<T extends EnderMan, M extends EndermanModel<T>> extends EyesLayer<T, M> {
-    private static final RenderType RENDER_TYPE = RenderType.eyes(BygoneNether.id("textures/entity/warped_enderman/warped_enderman_eyes.png"));
+public class ModEnderEyesLayer<S extends EndermanRenderState, M extends EntityModel<S>> extends EyesLayer<S, M> {
+    private static final RenderType RENDER_TYPE = RenderTypes.eyes(BygoneNether.id("textures/entity/warped_enderman/warped_enderman_eyes.png"));
 
-    public ModEnderEyesLayer(RenderLayerParent<T, M> layer) {
+    public ModEnderEyesLayer(RenderLayerParent<S, M> layer) {
         super(layer);
     }
 

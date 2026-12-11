@@ -112,7 +112,7 @@ public class NetheriteBellBlockEntity extends BlockEntity {
             AABB aabb = (new AABB(blockpos)).inflate(SEARCH_RADIUS);
             this.nearbyEntities = this.level.getEntitiesOfClass(LivingEntity.class, aabb);
         }
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             for (LivingEntity livingentity : this.nearbyEntities) {
                 if (isLivingEntityWithinRange(blockpos, livingentity, HEAR_BELL_RADIUS)) {
                     livingentity.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, this.level.getGameTime());

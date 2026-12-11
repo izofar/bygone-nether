@@ -1,91 +1,75 @@
 package com.izofar.bygonenether.client.renderer;
 
 import com.izofar.bygonenether.BygoneNether;
-import com.izofar.bygonenether.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ShieldModel;
+import com.mojang.serialization.MapCodec;
+import java.util.Objects;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.model.object.equipment.ShieldModel;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
-import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Draws the gilded netherite shield like a vanilla shield, but with its own base textures. Each loader plugs
- * {@link #renderByItem} into its item renderer hook.
+ * The vanilla shield renderer with the gilded netherite textures. The textures sit in the shield atlas, which loads every texture under textures/entity/shield.
  */
-public class ModShieldRenderer implements ResourceManagerReloadListener {
+public class ModShieldRenderer extends ShieldSpecialRenderer {
+    public static final Identifier ID = BygoneNether.id("gilded_netherite_shield");
 
-    private static final Material GILDED_NETHERITE_SHIELD_BASE_LOCATION = new Material(InventoryMenu.BLOCK_ATLAS, BygoneNether.id("entity/shield/gilded_netherite_shield_base"));
-    private static final Material GILDED_NETHERITE_SHIELD_BASE_NOPATTERN_LOCATION = new Material(InventoryMenu.BLOCK_ATLAS, BygoneNether.id("entity/shield/gilded_netherite_shield_base_nopattern"));
+    private static final Material GILDED_NETHERITE_SHIELD_BASE_LOCATION = new Material(Sheets.SHIELD_SHEET, BygoneNether.id("entity/shield/gilded_netherite_shield_base"));
+    private static final Material GILDED_NETHERITE_SHIELD_BASE_NOPATTERN_LOCATION = new Material(Sheets.SHIELD_SHEET, BygoneNether.id("entity/shield/gilded_netherite_shield_base_nopattern"));
 
-    private static final ClampedItemPropertyFunction isBlocking = (stack, world, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F;
+    private final MaterialSet materials;
+    private final ShieldModel model;
 
-    private ShieldModel shieldModel;
-
-    public static void addShieldPropertyOverrides() {
-        ItemProperties.register(ModItems.GILDED_NETHERITE_SHIELD.value(), BygoneNether.id("blocking"), isBlocking);
+    public ModShieldRenderer(MaterialSet materials, ShieldModel model) {
+        super(materials, model);
+        this.materials = materials;
+        this.model = model;
     }
 
-    public void renderByItem(
-            ItemStack stack,
-            ItemDisplayContext displayContext,
-            PoseStack poseStack,
-            MultiBufferSource buffer,
-            int packedLight,
-            int packedOverlay) {
-        BannerPatternLayers patterns = stack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
-        DyeColor baseColor = stack.get(DataComponents.BASE_COLOR);
+    @Override
+    public void submit(@Nullable DataComponentMap components, ItemDisplayContext displayContext, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, int packedOverlay, boolean hasFoil, int outlineColor) {
+        BannerPatternLayers patterns = components != null ? components.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY) : BannerPatternLayers.EMPTY;
+        DyeColor baseColor = components != null ? components.get(DataComponents.BASE_COLOR) : null;
         boolean flag = !patterns.layers().isEmpty() || baseColor != null;
-        Material rendermaterial = flag ? GILDED_NETHERITE_SHIELD_BASE_LOCATION : GILDED_NETHERITE_SHIELD_BASE_NOPATTERN_LOCATION;
+        Material material = flag ? GILDED_NETHERITE_SHIELD_BASE_LOCATION : GILDED_NETHERITE_SHIELD_BASE_NOPATTERN_LOCATION;
 
         poseStack.pushPose();
-        poseStack.scale(1, -1, -1);
-        ShieldModel model = this.shieldModel();
-        VertexConsumer vertexConsumer = rendermaterial
-                .sprite()
-                .wrap(ItemRenderer.getFoilBufferDirect(buffer, model.renderType(rendermaterial.atlasLocation()), true, stack.hasFoil()));
-        model.handle().render(poseStack, vertexConsumer, packedLight, packedOverlay);
+        poseStack.scale(1.0F, -1.0F, -1.0F);
+        nodeCollector.submitModelPart(this.model.handle(), poseStack, this.model.renderType(material.atlasLocation()), packedLight, packedOverlay, this.materials.get(material), false, false, -1, null, outlineColor);
         if (flag) {
-            BannerRenderer.renderPatterns(
-                    poseStack,
-                    buffer,
-                    packedLight,
-                    packedOverlay,
-                    model.plate(),
-                    rendermaterial,
-                    false,
-                    baseColor != null ? baseColor : DyeColor.WHITE,
-                    patterns,
-                    stack.hasFoil());
+            BannerRenderer.submitPatterns(this.materials, poseStack, nodeCollector, packedLight, packedOverlay, this.model, Unit.INSTANCE, material, false, Objects.requireNonNullElse(baseColor, DyeColor.WHITE), patterns, hasFoil, null, outlineColor);
         } else {
-            model.plate().render(poseStack, vertexConsumer, packedLight, packedOverlay);
+            nodeCollector.submitModelPart(this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), packedLight, packedOverlay, this.materials.get(material), false, hasFoil, -1, null, outlineColor);
         }
         poseStack.popPose();
     }
 
-    private ShieldModel shieldModel() {
-        // built on first use after each resource reload, once the entity models have been loaded
-        if (this.shieldModel == null) {
-            this.shieldModel = new ShieldModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.SHIELD));
-        }
-        return this.shieldModel;
-    }
+    public record Unbaked() implements SpecialModelRenderer.Unbaked {
+        public static final ModShieldRenderer.Unbaked INSTANCE = new ModShieldRenderer.Unbaked();
+        public static final MapCodec<ModShieldRenderer.Unbaked> MAP_CODEC = MapCodec.unit(INSTANCE);
 
-    @Override
-    public void onResourceManagerReload(ResourceManager resourceManager) {
-        this.shieldModel = null;
+        @Override
+        public MapCodec<ModShieldRenderer.Unbaked> type() {
+            return MAP_CODEC;
+        }
+
+        @Override
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+            return new ModShieldRenderer(context.materials(), new ShieldModel(context.entityModelSet().bakeLayer(ModelLayers.SHIELD)));
+        }
     }
 }

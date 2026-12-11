@@ -5,9 +5,7 @@
     "#"
   ],
   "key": {
-    "#": {
-      "item": "bygonenether:warped_nether_brick_slab"
-    }
+    "#": "bygonenether:warped_nether_brick_slab"
   },
   "result": {
     "id": "bygonenether:chiseled_warped_nether_bricks"

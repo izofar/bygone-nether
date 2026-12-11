@@ -1,19 +1,17 @@
 package com.izofar.bygonenether.client.model;
 
-import com.izofar.bygonenether.entity.PiglinSkeleton;
+import com.izofar.bygonenether.client.renderer.state.PiglinSkeletonRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-public class PiglinSkeletonModel extends HumanoidModel<PiglinSkeleton> {
+public class PiglinSkeletonModel extends HumanoidModel<PiglinSkeletonRenderState> {
 
     public PiglinSkeletonModel(ModelPart root) {
         super(root);
@@ -68,37 +66,11 @@ public class PiglinSkeletonModel extends HumanoidModel<PiglinSkeleton> {
     }
 
     @Override
-    public void prepareMobModel(PiglinSkeleton skeleton, float pitch, float yaw, float roll) {
-        this.rightArmPose = HumanoidModel.ArmPose.EMPTY;
-        this.leftArmPose = HumanoidModel.ArmPose.EMPTY;
-        ItemStack itemstack = skeleton.getItemInHand(InteractionHand.MAIN_HAND);
-        if (itemstack.is(Items.CROSSBOW) && skeleton.isAggressive()) {
-            HumanoidModel.ArmPose pose = skeleton.isChargingCrossbow()
-                    ? HumanoidModel.ArmPose.CROSSBOW_CHARGE
-                    : HumanoidModel.ArmPose.CROSSBOW_HOLD;
-            if (skeleton.getMainArm() == HumanoidArm.RIGHT) {
-                this.rightArmPose = pose;
-            } else {
-                this.leftArmPose = pose;
-            }
-        }
-
-        super.prepareMobModel(skeleton, pitch, yaw, roll);
-    }
-
-    @Override
-    public void setupAnim(
-            PiglinSkeleton skeleton,
-            float limbSwing,
-            float limbSwingAmount,
-            float ageInTicks,
-            float netHeadYaw,
-            float headPitch) {
-        super.setupAnim(skeleton, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        ItemStack itemstack = skeleton.getMainHandItem();
-        if (skeleton.isAggressive() && (itemstack.isEmpty() || !itemstack.is(Items.CROSSBOW))) {
-            float f = Mth.sin(this.attackTime * (float) Math.PI);
-            float f1 = Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * (float) Math.PI);
+    public void setupAnim(PiglinSkeletonRenderState renderState) {
+        super.setupAnim(renderState);
+        if (renderState.isAggressive && !renderState.isHoldingCrossbow) {
+            float f = Mth.sin(renderState.attackTime * (float) Math.PI);
+            float f1 = Mth.sin((1.0F - (1.0F - renderState.attackTime) * (1.0F - renderState.attackTime)) * (float) Math.PI);
             this.rightArm.zRot = 0.0F;
             this.leftArm.zRot = 0.0F;
             this.rightArm.yRot = -(0.1F - f * 0.6F);
@@ -107,12 +79,13 @@ public class PiglinSkeletonModel extends HumanoidModel<PiglinSkeleton> {
             this.leftArm.xRot = (-(float) Math.PI / 2F);
             this.rightArm.xRot -= f * 1.2F - f1 * 0.4F;
             this.leftArm.xRot -= f * 1.2F - f1 * 0.4F;
-            AnimationUtils.bobArms(this.rightArm, this.leftArm, ageInTicks);
+            AnimationUtils.bobArms(this.rightArm, this.leftArm, renderState.ageInTicks);
         }
     }
 
     @Override
-    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
+    public void translateToHand(HumanoidRenderState renderState, HumanoidArm side, PoseStack poseStack) {
+        this.root.translateAndRotate(poseStack);
         float f = side == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         ModelPart modelpart = this.getArm(side);
         modelpart.x += f;

@@ -1,8 +1,7 @@
 package com.izofar.bygonenether.client.model;
 
-import com.izofar.bygonenether.entity.Pixlin;
+import com.izofar.bygonenether.client.renderer.state.PixlinRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -11,8 +10,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
-public class PixlinModel extends EntityModel<Pixlin> implements ArmedModel {
-    private final ModelPart root;
+public class PixlinModel extends EntityModel<PixlinRenderState> implements ArmedModel<PixlinRenderState> {
     private final ModelPart head;
     private final ModelPart rightArm;
     private final ModelPart rightArmRaised;
@@ -22,7 +20,7 @@ public class PixlinModel extends EntityModel<Pixlin> implements ArmedModel {
     private final ModelPart rightWing;
 
     public PixlinModel(ModelPart root) {
-        this.root = root;
+        super(root);
         this.head = root.getChild("head");
         this.rightArm = root.getChild("right_arm");
         this.rightArmRaised = root.getChild("right_arm2");
@@ -115,35 +113,26 @@ public class PixlinModel extends EntityModel<Pixlin> implements ArmedModel {
     }
 
     @Override
-    public void setupAnim(
-            Pixlin pixlin,
-            float limbSwing,
-            float limbSwingAmount,
-            float ageInTicks,
-            float netHeadYaw,
-            float headPitch) {
-        this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
-        this.head.xRot = headPitch * ((float) Math.PI / 180F);
+    public void setupAnim(PixlinRenderState renderState) {
+        super.setupAnim(renderState);
+        this.head.yRot = renderState.yRot * ((float) Math.PI / 180F);
+        this.head.xRot = renderState.xRot * ((float) Math.PI / 180F);
 
         // the angled arm pieces replace the resting arms while the pixlin charges
-        boolean charging = pixlin.isCharging();
+        boolean charging = renderState.isCharging;
         this.rightArm.visible = !charging;
         this.leftArm.visible = !charging;
         this.rightArmRaised.visible = charging;
         this.leftArmRaised.visible = charging;
 
-        float flap = 0.3F + Mth.cos(ageInTicks * 45.836624F * ((float) Math.PI / 180F)) * 0.25F;
+        float flap = 0.3F + Mth.cos(renderState.ageInTicks * 45.836624F * ((float) Math.PI / 180F)) * 0.25F;
         this.rightWing.zRot = flap;
         this.leftWing.zRot = -flap;
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        this.root.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
-
-    @Override
-    public void translateToHand(HumanoidArm side, PoseStack poseStack) {
+    public void translateToHand(PixlinRenderState renderState, HumanoidArm side, PoseStack poseStack) {
+        this.root.translateAndRotate(poseStack);
         ModelPart arm = side == HumanoidArm.RIGHT ? this.rightArm : this.leftArm;
         arm.translateAndRotate(poseStack);
         // the wex gets this scale from its renderer, which keeps its held item the same size

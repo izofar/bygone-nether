@@ -13,9 +13,13 @@ import com.izofar.bygonenether.client.renderer.WitherSkeletonHorseRenderer;
 import com.izofar.bygonenether.client.renderer.WitherSkeletonKnightRenderer;
 import com.izofar.bygonenether.client.renderer.WraitherRenderer;
 import com.izofar.bygonenether.init.ModEntityTypes;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -25,8 +29,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
  * Loader-independent client entry point. Each loader module calls these hooks from its own client events.
  */
 public final class BygoneNetherClient {
-    public static final ModShieldRenderer GILDED_NETHERITE_SHIELD_RENDERER = new ModShieldRenderer();
-
     private BygoneNetherClient() {}
 
     public static void registerEntityRenderers(EntityRendererRegistrar registrar) {
@@ -47,9 +49,8 @@ public final class BygoneNetherClient {
         registrar.register(ModEntityTypes.NETHERITE_BELL.value(), NetheriteBellRenderer::new);
     }
 
-    /** Must run on the main thread after items are registered. */
-    public static void registerItemProperties() {
-        ModShieldRenderer.addShieldPropertyOverrides();
+    public static void registerSpecialModelRenderers(SpecialModelRendererRegistrar registrar) {
+        registrar.register(ModShieldRenderer.ID, ModShieldRenderer.Unbaked.MAP_CODEC);
     }
 
     public interface EntityRendererRegistrar {
@@ -57,6 +58,10 @@ public final class BygoneNetherClient {
     }
 
     public interface BlockEntityRendererRegistrar {
-        <T extends BlockEntity> void register(BlockEntityType<? extends T> blockEntityType, BlockEntityRendererProvider<T> provider);
+        <T extends BlockEntity, S extends BlockEntityRenderState> void register(BlockEntityType<? extends T> blockEntityType, BlockEntityRendererProvider<T, S> provider);
+    }
+
+    public interface SpecialModelRendererRegistrar {
+        void register(Identifier id, MapCodec<? extends SpecialModelRenderer.Unbaked> codec);
     }
 }

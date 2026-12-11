@@ -14,11 +14,10 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
 
 public class PiglinSkeleton extends Skeleton implements CrossbowAttackMob {
@@ -70,7 +69,7 @@ public class PiglinSkeleton extends Skeleton implements CrossbowAttackMob {
         if (this.crossbowGoal == null || this.piglinMeleeGoal == null) {
             return;
         }
-        if (this.level() != null && !this.level().isClientSide) {
+        if (this.level() != null && !this.level().isClientSide()) {
             this.goalSelector.removeGoal(this.piglinMeleeGoal);
             this.goalSelector.removeGoal(this.crossbowGoal);
             ItemStack weapon = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.CROSSBOW));
@@ -102,8 +101,8 @@ public class PiglinSkeleton extends Skeleton implements CrossbowAttackMob {
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem item) {
-        return item == Items.CROSSBOW;
+    public boolean canUseNonMeleeWeapon(ItemStack stack) {
+        return stack.is(Items.CROSSBOW);
     }
 
     /** Piglin skeletons do not freeze into strays. */

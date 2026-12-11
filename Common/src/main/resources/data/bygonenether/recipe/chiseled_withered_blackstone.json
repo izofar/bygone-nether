@@ -5,9 +5,7 @@
     "#"
   ],
   "key": {
-    "#": {
-      "item": "bygonenether:withered_blackstone_slab"
-    }
+    "#": "bygonenether:withered_blackstone_slab"
   },
   "result": {
     "id": "bygonenether:chiseled_withered_blackstone"

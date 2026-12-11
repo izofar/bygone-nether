@@ -4,14 +4,11 @@ import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 /**
  * Everything Common needs from the mod loader. Implemented once per loader module.
@@ -25,12 +22,6 @@ public interface Platform {
      */
     <T> Holder<T> register(ResourceKey<? extends Registry<T>> registryKey, String path, Supplier<? extends T> factory);
 
-    Item createSpawnEgg(
-            Holder<? extends EntityType<? extends Mob>> entityType,
-            int backgroundColor,
-            int highlightColor,
-            Item.Properties properties);
-
     Item createShieldItem(Item.Properties properties);
 
     CreativeModeTab.Builder creativeModeTabBuilder();
@@ -40,7 +31,5 @@ public interface Platform {
 
     boolean isPiglinCurrency(ItemStack itemStack);
 
-    boolean canDisableShield(ItemStack itemStack, ItemStack shieldItemStack, LivingEntity livingEntity, LivingEntity attacker);
-
-    boolean canMobGrief(Level level, Entity entity);
+    boolean canMobGrief(ServerLevel level, Entity entity);
 }
