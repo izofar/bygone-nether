@@ -2,14 +2,13 @@
 # Boots a headless dev server for one loader, lets it load every datapack file (recipes, loot tables, tags,
 # worldgen, structures), then fails if the log contains load errors or a crash that mention the mod.
 #
-# Usage: scripts/validate-resources.sh <fabric|neoforge|forge> [timeout-seconds]
+# Usage: scripts/validate-resources.sh <fabric|forge> [timeout-seconds]
 set -euo pipefail
 
-loader="${1:?usage: $0 <fabric|neoforge|forge> [timeout-seconds]}"
+loader="${1:?usage: $0 <fabric|forge> [timeout-seconds]}"
 timeout_seconds="${2:-900}"
 case "$loader" in
   fabric) project=Fabric ;;
-  neoforge) project=NeoForge ;;
   forge) project=Forge ;;
   *) echo "unknown loader: $loader" >&2; exit 2 ;;
 esac
@@ -41,7 +40,7 @@ for ((i = 0; i < timeout_seconds; i++)); do
   if [ -f "$log" ] && grep -q 'Done (' "$log"; then result=started; break; fi
   if ! kill -0 "$pid" 2>/dev/null; then result=exited; break; fi
   # a crashed dev server does not always exit, so look for the crash itself
-  if grep -qE 'Exception in thread "main"|Uncaught exception in thread "main"|Crash report saved|Failed to start the minecraft server' \
+  if grep -qE 'Exception in thread "main"|Uncaught exception in thread "main"|Crash report saved|Failed to start the minecraft server|Failed to load datapacks' \
       "$run_dir/gradle-run.log" 2>/dev/null; then result=crashed; break; fi
   sleep 1
 done

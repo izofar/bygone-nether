@@ -1,7 +1,7 @@
 package com.izofar.bygonenether.entity.ai;
 
 import java.util.Optional;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
@@ -25,21 +25,20 @@ public class ModPiglinBruteAi {
     /** Gold-trimmed netherite ("gilded" armor) keeps piglin brutes neutral. */
     public static boolean isWearingGild(LivingEntity entity) {
         for (ItemStack itemstack : entity.getArmorSlots()) {
-            if (makesPiglinBrutesNeutral(itemstack)) {
+            if (makesPiglinBrutesNeutral(entity.level().registryAccess(), itemstack)) {
                 return true;
             }
         }
         return false;
     }
 
-    private static boolean makesPiglinBrutesNeutral(ItemStack stack) {
+    private static boolean makesPiglinBrutesNeutral(RegistryAccess registryAccess, ItemStack stack) {
         return stack.getItem() instanceof ArmorItem armorItem
-                && armorItem.getMaterial().is(ArmorMaterials.NETHERITE)
-                && armorIsGoldTrim(stack);
+                && armorItem.getMaterial() == ArmorMaterials.NETHERITE
+                && armorIsGoldTrim(registryAccess, stack);
     }
 
-    public static boolean armorIsGoldTrim(ItemStack stack) {
-        ArmorTrim armorTrim = stack.get(DataComponents.TRIM);
-        return armorTrim != null && armorTrim.material().is(TrimMaterials.GOLD);
+    public static boolean armorIsGoldTrim(RegistryAccess registryAccess, ItemStack stack) {
+        return ArmorTrim.getTrim(registryAccess, stack).filter(armorTrim -> armorTrim.material().is(TrimMaterials.GOLD)).isPresent();
     }
 }

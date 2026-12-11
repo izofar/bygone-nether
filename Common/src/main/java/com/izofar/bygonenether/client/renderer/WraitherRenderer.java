@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 public class WraitherRenderer extends MobRenderer<Wraither, SkeletonModel<Wraither>> {
 
     private static final ResourceLocation POSSESSED_SKELETON_LOCATION = BygoneNether.id("textures/entity/wither/wraither.png");
-    private static final ResourceLocation WITHER_SKELETON_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/wither_skeleton.png");
+    private static final ResourceLocation WITHER_SKELETON_LOCATION = new ResourceLocation("textures/entity/skeleton/wither_skeleton.png");
 
     public WraitherRenderer(EntityRendererProvider.Context context) {
         super(context, new SkeletonModel<>(SkeletonModel.createBodyLayer().bakeRoot()), 0.5F);

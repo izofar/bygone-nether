@@ -44,11 +44,11 @@ import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.piglin.PiglinArmPose;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -138,7 +138,7 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
         if (this.getTempterUUID() != null) {
             compoundTag.putUUID("Tempter", this.getTempterUUID());
         }
-        this.writeInventoryToTag(compoundTag, this.registryAccess());
+        this.writeInventoryToTag(compoundTag);
     }
 
     @Override
@@ -152,7 +152,7 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
             // the tempting player is resolved from the uuid every tick in customServerAiStep, players are usually
             // not loaded yet at this point
         }
-        this.readInventoryFromTag(compoundTag, this.registryAccess());
+        this.readInventoryFromTag(compoundTag);
     }
 
     @Override
@@ -176,8 +176,8 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     }
 
     @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
-        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+    protected void dropCustomDeathLoot(DamageSource damageSource, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(damageSource, looting, recentlyHit);
         this.inventory.removeAllItems().forEach(this::spawnAtLocation);
     }
 
@@ -190,11 +190,11 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_IS_CHARGING_CROSSBOW, false);
-        builder.define(DATA_IS_DANCING, false);
-        builder.define(DATA_OWNERUUID_ID, Optional.empty());
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_IS_CHARGING_CROSSBOW, false);
+        this.entityData.define(DATA_IS_DANCING, false);
+        this.entityData.define(DATA_OWNERUUID_ID, Optional.empty());
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -244,7 +244,7 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getExperienceReward() {
         return this.xpReward;
     }
 
@@ -272,6 +272,17 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     @Override
     public void performRangedAttack(LivingEntity entity, float vel) {
         this.performCrossbowAttack(this, 1.6F);
+    }
+
+    @Override
+    public void shootCrossbowProjectile(LivingEntity target, ItemStack crossbow, Projectile projectile, float projectileAngle) {
+        this.shootCrossbowProjectile(this, target, projectile, projectileAngle, 1.6F);
+    }
+
+    /** Same passenger height as a vanilla piglin. */
+    @Override
+    public double getPassengersRidingOffset() {
+        return this.getBbHeight() * 0.92;
     }
 
     @Override
@@ -351,7 +362,7 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
 
     @Override
     protected boolean canReplaceCurrentItem(ItemStack candidate, ItemStack existing) {
-        if (EnchantmentHelper.has(existing, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
+        if (EnchantmentHelper.hasBindingCurse(existing)) {
             return false;
         } else {
             boolean bl = PiglinPrisonerAi.isLovedItem(candidate) || candidate.is(Items.CROSSBOW);

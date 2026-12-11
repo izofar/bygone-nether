@@ -1,6 +1,5 @@
 package com.izofar.bygonenether.entity;
 
-import com.izofar.bygonenether.BygoneNether;
 import com.izofar.bygonenether.entity.ai.PiglinPrisonerAi;
 import com.izofar.bygonenether.entity.ai.goal.ShieldGoal;
 import com.izofar.bygonenether.init.ModItems;
@@ -9,7 +8,6 @@ import com.izofar.bygonenether.util.ShieldHelper;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -27,13 +25,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import java.util.UUID;
 
 public class PiglinHunter extends Piglin implements IShieldedMob {
     private static final EntityDataAccessor<Boolean> DATA_IS_SHIELDED = SynchedEntityData.defineId(PiglinHunter.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SHIELD_HAND = SynchedEntityData.defineId(PiglinHunter.class, EntityDataSerializers.BOOLEAN); // True for Main Hand, False for Offhand
     private static final EntityDataAccessor<Integer> DATA_SHIELD_COOLDOWN = SynchedEntityData.defineId(PiglinHunter.class, EntityDataSerializers.INT);
-    private static final ResourceLocation SPEED_MODIFIER_ATTACKING_ID = BygoneNether.id("shielded_speed_penalty");
-    private static final AttributeModifier SPEED_MODIFIER_BLOCKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_ID, -0.1, AttributeModifier.Operation.ADD_VALUE);
+    private static final UUID SPEED_MODIFIER_BLOCKING_UUID = UUID.fromString("7a3b5c1e-2d4f-4e6a-9b8c-0d1e2f3a4b5c");
+    private static final AttributeModifier SPEED_MODIFIER_BLOCKING = new AttributeModifier(SPEED_MODIFIER_BLOCKING_UUID, "Shielded speed penalty", -0.1, AttributeModifier.Operation.ADDITION);
     private static final float SHIELDED_BASE_PROBABILITY = 0.35F;
     private static final float GILDED_SHIELDED_BASE_PROBABILITY = 0.05F;
     private static final float CROSSBOW_PROBABILITY = 0.5F;
@@ -57,11 +56,11 @@ public class PiglinHunter extends Piglin implements IShieldedMob {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_IS_SHIELDED, false);
-        builder.define(DATA_SHIELD_HAND, false);
-        builder.define(DATA_SHIELD_COOLDOWN, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_IS_SHIELDED, false);
+        this.entityData.define(DATA_SHIELD_HAND, false);
+        this.entityData.define(DATA_SHIELD_COOLDOWN, 0);
     }
 
     @Override
@@ -133,7 +132,7 @@ public class PiglinHunter extends Piglin implements IShieldedMob {
                     this.setUsingShield(true);
                     this.setShieldMainHand(interactionHand == InteractionHand.MAIN_HAND);
                     AttributeInstance attributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-                    if (attributeinstance != null && !attributeinstance.hasModifier(SPEED_MODIFIER_ATTACKING_ID)) {
+                    if (attributeinstance != null && !attributeinstance.hasModifier(SPEED_MODIFIER_BLOCKING)) {
                         attributeinstance.addTransientModifier(SPEED_MODIFIER_BLOCKING);
                     }
                 }

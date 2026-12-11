@@ -39,7 +39,7 @@ public class MobFeature<T extends Mob> extends Feature<NoneFeatureConfiguration>
         }
 
         entity.moveTo((double) position.getX() + 0.5D, position.getY(), (double) position.getZ() + 0.5D, 0.0F, 0.0F);
-        entity.finalizeSpawn(context.level(), context.level().getCurrentDifficultyAt(position), MobSpawnType.SPAWNER, null);
+        entity.finalizeSpawn(context.level(), context.level().getCurrentDifficultyAt(position), MobSpawnType.SPAWNER, null, null);
         entity.setPersistenceRequired();
         context.level().addFreshEntity(entity);
         return true;

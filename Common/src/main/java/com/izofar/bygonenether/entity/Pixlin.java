@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -55,8 +56,9 @@ public class Pixlin extends Vex {
             ServerLevelAccessor level,
             DifficultyInstance difficulty,
             MobSpawnType spawnType,
-            @Nullable SpawnGroupData spawnGroupData) {
-        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+            @Nullable SpawnGroupData spawnGroupData,
+            @Nullable CompoundTag dataTag) {
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData, dataTag);
         // a spirit haunts the place it appeared (a spawner, a fossil) instead of drifting off through the walls
         if (this.getBoundOrigin() == null) {
             this.setBoundOrigin(this.blockPosition());

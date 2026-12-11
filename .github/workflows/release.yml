@@ -42,12 +42,11 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          name: Bygone Nether ${{ steps.version.outputs.mod_version }} for Minecraft ${{ steps.version.outputs.mc_version }}
+          name: ${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}
           # GitHub writes the notes from the changes since the previous tag; edit the release page to add more
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
             Fabric/build/libs/bygonenether-${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}-fabric.jar
-            NeoForge/build/libs/bygonenether-${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}-neoforge.jar
             Forge/build/libs/bygonenether-${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}-forge.jar
             */build/libs/bygonenether-${{ steps.version.outputs.mod_version }}-${{ steps.version.outputs.mc_version }}-*-sources.jar

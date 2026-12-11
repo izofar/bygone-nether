@@ -50,9 +50,9 @@ public class Wraither extends WitherSkeleton {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_IS_POSSESSED, true);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_IS_POSSESSED, true);
     }
 
     public boolean isPossessed() {
@@ -84,13 +84,13 @@ public class Wraither extends WitherSkeleton {
                         serverLevel,
                         serverLevel.getCurrentDifficultyAt(this.blockPosition()),
                         MobSpawnType.MOB_SUMMONED,
+                        null,
                         null);
                 // the freed wex serves the wraither, stays near it and fades after 30 to 120 seconds like a vex
                 wex.setOwner(this);
                 wex.setBoundOrigin(above);
                 wex.setLimitedLife((30 + this.random.nextInt(91)) * 20);
-                PlayerTeam team = this.getTeam();
-                if (team != null) {
+                if (this.getTeam() instanceof PlayerTeam team) {
                     serverLevel.getScoreboard().addPlayerToTeam(wex.getScoreboardName(), team);
                 }
                 serverLevel.addFreshEntity(wex);

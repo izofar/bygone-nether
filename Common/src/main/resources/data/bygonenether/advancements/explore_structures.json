@@ -1,0 +1,121 @@
+{
+  "parent": "bygonenether:root",
+  "display": {
+    "icon": {
+      "item": "minecraft:netherite_boots",
+      "nbt": "{Trim:{material:\"minecraft:gold\",pattern:\"minecraft:sentry\"}}"
+    },
+    "title": {
+      "translate": "advancements.bygonenether.explore_structures.title"
+    },
+    "description": {
+      "translate": "advancements.bygonenether.explore_structures.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "rewards": {
+    "experience": 500
+  },
+  "criteria": {
+    "in_catacomb": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "bygonenether:catacomb"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "in_citadel": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "bygonenether:citadel"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "in_piglin_manor": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "bygonenether:piglin_manor"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "in_bunker": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "bygonenether:bunker"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "in_portlet": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "bygonenether:portlet"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "in_catacomb"
+    ],
+    [
+      "in_citadel"
+    ],
+    [
+      "in_piglin_manor"
+    ],
+    [
+      "in_bunker"
+    ],
+    [
+      "in_portlet"
+    ]
+  ]
+}

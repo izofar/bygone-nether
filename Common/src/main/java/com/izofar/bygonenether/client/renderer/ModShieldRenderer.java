@@ -13,14 +13,19 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.core.component.DataComponents;
+import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BannerPattern;
 
 /**
  * Draws the gilded netherite shield like a vanilla shield, but with its own base textures. Each loader plugs
@@ -46,9 +51,7 @@ public class ModShieldRenderer implements ResourceManagerReloadListener {
             MultiBufferSource buffer,
             int packedLight,
             int packedOverlay) {
-        BannerPatternLayers patterns = stack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
-        DyeColor baseColor = stack.get(DataComponents.BASE_COLOR);
-        boolean flag = !patterns.layers().isEmpty() || baseColor != null;
+        boolean flag = BlockItem.getBlockEntityData(stack) != null;
         Material rendermaterial = flag ? GILDED_NETHERITE_SHIELD_BASE_LOCATION : GILDED_NETHERITE_SHIELD_BASE_NOPATTERN_LOCATION;
 
         poseStack.pushPose();
@@ -59,6 +62,7 @@ public class ModShieldRenderer implements ResourceManagerReloadListener {
                 .wrap(ItemRenderer.getFoilBufferDirect(buffer, model.renderType(rendermaterial.atlasLocation()), true, stack.hasFoil()));
         model.handle().render(poseStack, vertexConsumer, packedLight, packedOverlay);
         if (flag) {
+            List<Pair<Holder<BannerPattern>, DyeColor>> patterns = BannerBlockEntity.createPatterns(ShieldItem.getColor(stack), BannerBlockEntity.getItemPatterns(stack));
             BannerRenderer.renderPatterns(
                     poseStack,
                     buffer,
@@ -67,7 +71,6 @@ public class ModShieldRenderer implements ResourceManagerReloadListener {
                     model.plate(),
                     rendermaterial,
                     false,
-                    baseColor != null ? baseColor : DyeColor.WHITE,
                     patterns,
                     stack.hasFoil());
         } else {

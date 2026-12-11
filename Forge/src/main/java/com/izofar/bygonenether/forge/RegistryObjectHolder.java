@@ -59,12 +59,6 @@ final class RegistryObjectHolder<T> implements Holder<T> {
     }
 
     @Override
-    @Deprecated
-    public boolean is(Holder<T> holder) {
-        return holder.is(this.registryObject.getKey());
-    }
-
-    @Override
     public Stream<TagKey<T>> tags() {
         return this.delegate().tags();
     }

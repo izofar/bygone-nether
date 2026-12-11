@@ -19,7 +19,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
@@ -115,9 +114,9 @@ public class WarpedEnderMan extends EnderMan {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(VARIANT_ID, 2);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(VARIANT_ID, 2);
     }
 
     @Override
@@ -151,7 +150,7 @@ public class WarpedEnderMan extends EnderMan {
                 boolean flag = this.toConvertToEnderman;
                 this.shearWarp();
                 this.gameEvent(GameEvent.SHEAR, player);
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                stack.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(hand));
                 if (this.toConvertToEnderman && !flag && player instanceof ServerPlayer serverPlayer) {
                     CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer, this);
                 }

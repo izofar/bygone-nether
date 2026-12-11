@@ -35,7 +35,6 @@ jobs:
           name: jars
           path: |
             Fabric/build/libs/bygonenether-*.jar
-            NeoForge/build/libs/bygonenether-*.jar
             Forge/build/libs/bygonenether-*.jar
             !**/*-dev-shadow.jar
           if-no-files-found: error
@@ -48,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: [fabric, neoforge, forge]
+        loader: [fabric, forge]
     steps:
       - uses: actions/checkout@v4
 

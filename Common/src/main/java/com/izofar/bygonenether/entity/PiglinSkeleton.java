@@ -5,9 +5,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -15,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -55,9 +58,15 @@ public class PiglinSkeleton extends Skeleton implements CrossbowAttackMob {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_IS_CHARGING_CROSSBOW, false);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_IS_CHARGING_CROSSBOW, false);
+    }
+
+    /** Piglin sized, so it uses the piglin eye height rather than the skeleton one. */
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
+        return 1.79F;
     }
 
     @Override
@@ -99,6 +108,11 @@ public class PiglinSkeleton extends Skeleton implements CrossbowAttackMob {
     @Override
     public void performRangedAttack(LivingEntity target, float velocity) {
         this.performCrossbowAttack(this, 1.6F);
+    }
+
+    @Override
+    public void shootCrossbowProjectile(LivingEntity target, ItemStack crossbow, Projectile projectile, float projectileAngle) {
+        this.shootCrossbowProjectile(this, target, projectile, projectileAngle, 1.6F);
     }
 
     @Override

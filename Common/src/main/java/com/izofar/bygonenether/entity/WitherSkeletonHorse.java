@@ -10,11 +10,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,6 +28,14 @@ public class WitherSkeletonHorse extends SkeletonHorse {
 
     public WitherSkeletonHorse(EntityType<? extends SkeletonHorse> entityType, Level level) {
         super(entityType, level);
+    }
+
+    /** Vanilla 1.20.5+ skeleton horse spawn rules: animal rules naturally, only a light check from spawners. */
+    public static boolean checkWitherSkeletonHorseSpawnRules(EntityType<? extends Animal> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        if (spawnType != MobSpawnType.SPAWNER) {
+            return Animal.checkAnimalSpawnRules(entityType, level, spawnType, pos, random);
+        }
+        return isBrightEnoughToSpawn(level, pos);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

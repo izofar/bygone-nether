@@ -19,11 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.SpawnPlacementType;
-import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
 import net.minecraft.world.entity.player.Player;
@@ -81,50 +78,50 @@ public final class BygoneNether {
         Heightmap.Types surface = Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
         event.register(
                 ModEntityTypes.WEX.value(),
-                SpawnPlacementTypes.NO_RESTRICTIONS,
+                SpawnPlacements.Type.NO_RESTRICTIONS,
                 surface,
                 Monster::checkMonsterSpawnRules);
         event.register(
                 ModEntityTypes.PIXLIN.value(),
-                SpawnPlacementTypes.NO_RESTRICTIONS,
+                SpawnPlacements.Type.NO_RESTRICTIONS,
                 surface,
                 Pixlin::checkPixlinSpawnRules);
         event.register(
                 ModEntityTypes.PIGLIN_PRISONER.value(),
-                SpawnPlacementTypes.ON_GROUND,
+                SpawnPlacements.Type.ON_GROUND,
                 surface,
                 PiglinPrisoner::checkPiglinSpawnRules);
         event.register(
                 ModEntityTypes.PIGLIN_HUNTER.value(),
-                SpawnPlacementTypes.ON_GROUND,
+                SpawnPlacements.Type.ON_GROUND,
                 surface,
                 PiglinPrisoner::checkPiglinSpawnRules);
         event.register(
                 ModEntityTypes.WARPED_ENDERMAN.value(),
-                SpawnPlacementTypes.ON_GROUND,
+                SpawnPlacements.Type.ON_GROUND,
                 surface,
                 Monster::checkMonsterSpawnRules);
         event.register(
                 ModEntityTypes.WRAITHER.value(),
-                SpawnPlacementTypes.ON_GROUND,
+                SpawnPlacements.Type.ON_GROUND,
                 surface,
                 Monster::checkMonsterSpawnRules);
         event.register(
                 ModEntityTypes.WITHER_SKELETON_KNIGHT.value(),
-                SpawnPlacementTypes.ON_GROUND,
+                SpawnPlacements.Type.ON_GROUND,
                 surface,
                 Monster::checkMonsterSpawnRules);
-        event.register(ModEntityTypes.CORPOR.value(), SpawnPlacementTypes.ON_GROUND, surface, Monster::checkMonsterSpawnRules);
+        event.register(ModEntityTypes.CORPOR.value(), SpawnPlacements.Type.ON_GROUND, surface, Monster::checkMonsterSpawnRules);
         event.register(
                 ModEntityTypes.PIGLIN_SKELETON.value(),
-                SpawnPlacementTypes.ON_GROUND,
+                SpawnPlacements.Type.ON_GROUND,
                 surface,
                 Monster::checkMonsterSpawnRules);
         event.register(
                 ModEntityTypes.WITHER_SKELETON_HORSE.value(),
-                SpawnPlacementTypes.ON_GROUND,
+                SpawnPlacements.Type.ON_GROUND,
                 surface,
-                SkeletonHorse::checkSkeletonHorseSpawnRules);
+                WitherSkeletonHorse::checkWitherSkeletonHorseSpawnRules);
     }
 
     /** Withered stone can only be broken with netherite tools; anything else can't even start mining it. */
@@ -141,14 +138,14 @@ public final class BygoneNether {
     }
 
     public static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+        return new ResourceLocation(MODID, path);
     }
 
     @FunctionalInterface
     public interface SpawnPlacementEvent {
         <T extends Mob> void register(
                 EntityType<T> entityType,
-                SpawnPlacementType placementType,
+                SpawnPlacements.Type placementType,
                 Heightmap.Types heightmap,
                 SpawnPlacements.SpawnPredicate<T> predicate);
     }

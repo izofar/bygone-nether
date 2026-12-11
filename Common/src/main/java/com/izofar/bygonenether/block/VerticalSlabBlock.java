@@ -1,10 +1,8 @@
 package com.izofar.bygonenether.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -29,7 +27,6 @@ import org.jetbrains.annotations.Nullable;
  * Quark-style vertical slab, only registered when Quark is installed.
  */
 public class VerticalSlabBlock extends Block implements SimpleWaterloggedBlock {
-    public static final MapCodec<VerticalSlabBlock> CODEC = simpleCodec(VerticalSlabBlock::new);
     public static final EnumProperty<VerticalSlabType> TYPE = EnumProperty.create("type", VerticalSlabType.class);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
@@ -42,22 +39,19 @@ public class VerticalSlabBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(TYPE, WATERLOGGED);
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState state) {
+    @SuppressWarnings("deprecation")
+    public boolean useShapeForLightOcclusion(BlockState state) {
         return state.getValue(TYPE) != VerticalSlabType.DOUBLE;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    @SuppressWarnings("deprecation")
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(TYPE).shape;
     }
 
@@ -86,7 +80,8 @@ public class VerticalSlabBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+    @SuppressWarnings("deprecation")
+    public boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
         VerticalSlabType slabType = state.getValue(TYPE);
         return slabType != VerticalSlabType.DOUBLE
                 && context.getItemInHand().is(this.asItem())
@@ -96,7 +91,8 @@ public class VerticalSlabBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected FluidState getFluidState(BlockState state) {
+    @SuppressWarnings("deprecation")
+    public FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
     }
 
@@ -107,13 +103,14 @@ public class VerticalSlabBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
+    public boolean canPlaceLiquid(BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
         return state.getValue(TYPE) != VerticalSlabType.DOUBLE
-                && SimpleWaterloggedBlock.super.canPlaceLiquid(player, level, pos, state, fluid);
+                && SimpleWaterloggedBlock.super.canPlaceLiquid(level, pos, state, fluid);
     }
 
     @Override
-    protected BlockState updateShape(
+    @SuppressWarnings("deprecation")
+    public BlockState updateShape(
             BlockState state,
             Direction facing,
             BlockState facingState,
@@ -127,7 +124,8 @@ public class VerticalSlabBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+    @SuppressWarnings("deprecation")
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
         return type == PathComputationType.WATER && state.getFluidState().is(Fluids.WATER);
     }
 

@@ -3,9 +3,7 @@ package com.izofar.bygonenether.world.structure;
 import com.izofar.bygonenether.init.ModStructures;
 import com.izofar.bygonenether.util.ModStructureUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -17,11 +15,9 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
-import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
-import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 
 public class CatacombStructure extends Structure {
-    public static final MapCodec<CatacombStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    public static final Codec<CatacombStructure> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             CatacombStructure.settingsCodec(instance),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(structure -> structure.startPool),
             ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter(structure -> structure.startJigsawName),
@@ -74,10 +70,7 @@ public class CatacombStructure extends Structure {
                     blockPos,
                     false,
                     this.projectStartToHeightmap,
-                    this.maxDistanceFromCenter,
-                    PoolAliasLookup.create(List.of(), blockPos, context.seed()),
-                    JigsawStructure.DEFAULT_DIMENSION_PADDING,
-                    JigsawStructure.DEFAULT_LIQUID_SETTINGS);
+                    this.maxDistanceFromCenter);
         } else {
             return Optional.empty();
         }

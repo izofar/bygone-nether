@@ -11,7 +11,7 @@ architectury {
 
 def platformNames = enabled_platforms.split(",").collect { it.trim() }
 
-// Values substituted into fabric.mod.json, mods.toml, neoforge.mods.toml and pack.mcmeta.
+// Values substituted into fabric.mod.json, mods.toml and pack.mcmeta.
 def metadataProperties = [
 	"mod_id",
 	"mod_name",
@@ -27,7 +27,6 @@ def metadataProperties = [
 	"fabric_minecraft_version_range",
 	"fabric_loader_version",
 	"fabric_api_version",
-	"neoforge_version_range",
 	"forge_version_range",
 	"forge_loader_version_range",
 	"java_version",
@@ -80,7 +79,6 @@ subprojects {
 		filesMatching([
 			"fabric.mod.json",
 			"META-INF/mods.toml",
-			"META-INF/neoforge.mods.toml",
 			"pack.mcmeta"
 		]) {
 			expand metadataProperties

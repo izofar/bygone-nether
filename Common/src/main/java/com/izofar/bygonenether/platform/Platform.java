@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,6 +33,9 @@ public interface Platform {
             Item.Properties properties);
 
     Item createShieldItem(Item.Properties properties);
+
+    /** The sound event may not be registered yet when the item is created (Forge registers items first). */
+    Item createRecordItem(int comparatorValue, Holder<SoundEvent> sound, Item.Properties properties, int lengthInSeconds);
 
     CreativeModeTab.Builder creativeModeTabBuilder();
 

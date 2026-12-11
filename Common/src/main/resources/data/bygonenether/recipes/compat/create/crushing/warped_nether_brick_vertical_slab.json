@@ -1,0 +1,40 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "bygonenether:warped_nether_brick_vertical_slab"
+    }
+  ],
+  "processingTime": 250,
+  "results": [
+    {
+      "chance": 0.75,
+      "count": 1,
+      "item": "minecraft:nether_brick"
+    },
+    {
+      "chance": 0.25,
+      "count": 1,
+      "item": "minecraft:warped_roots"
+    }
+  ],
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create",
+        "quark"
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "quark"
+    }
+  ]
+}

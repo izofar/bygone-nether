@@ -2,7 +2,6 @@ package com.izofar.bygonenether.world.processor;
 
 import com.izofar.bygonenether.init.ModStructures;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -33,7 +32,7 @@ public class SwapProcessor extends StructureProcessor {
         ).apply(instance, Rule::new));
     }
 
-    public static final MapCodec<SwapProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    public static final Codec<SwapProcessor> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Rule.CODEC.listOf().fieldOf("rules").forGetter(processor -> processor.rules)
     ).apply(instance, SwapProcessor::new));
 

@@ -5,7 +5,6 @@ import com.izofar.bygonenether.init.ModEntityTypes;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -154,13 +153,13 @@ public class NetheriteBellBlockEntity extends BlockEntity {
                     for (int k = 0; k < j; ++k) {
                         int l = mutableint.addAndGet(5);
                         level.addParticle(
-                                ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, l),
+                                ParticleTypes.ENTITY_EFFECT,
                                 d1,
                                 (float) blockPos.getY() + 0.5F,
                                 d2,
-                                0.0,
-                                0.0,
-                                0.0);
+                                (double) ((float) (l >> 16 & 255) / 255.0F),
+                                (double) ((float) (l >> 8 & 255) / 255.0F),
+                                (double) ((float) (l & 255) / 255.0F));
                     }
                 });
     }

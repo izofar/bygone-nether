@@ -3,6 +3,7 @@ package com.izofar.bygonenether.entity;
 import com.izofar.bygonenether.init.ModEntityTypes;
 import com.izofar.bygonenether.init.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
@@ -112,12 +112,12 @@ public class ThrownWarpedEnderpearl extends ThrowableItemProjectile {
 
     @Nullable
     @Override
-    public Entity changeDimension(DimensionTransition transition) {
+    public Entity changeDimension(ServerLevel destination) {
         Entity entity = this.getOwner();
         if (entity != null
-                && entity.level().dimension() != transition.newLevel().dimension()) {
+                && entity.level().dimension() != destination.dimension()) {
             this.setOwner(null);
         }
-        return super.changeDimension(transition);
+        return super.changeDimension(destination);
     }
 }

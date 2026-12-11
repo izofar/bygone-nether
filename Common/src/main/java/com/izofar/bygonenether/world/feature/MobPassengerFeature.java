@@ -42,7 +42,7 @@ public class MobPassengerFeature<P extends Mob, V extends Mob> extends Feature<N
         if (mob != null) {
             // centered on the block so the mob doesn't spawn half inside a wall
             mob.setPos(position.getX() + 0.5, position.getY(), position.getZ() + 0.5);
-            mob.finalizeSpawn(context.level(), context.level().getCurrentDifficultyAt(position), MobSpawnType.SPAWNER, null);
+            mob.finalizeSpawn(context.level(), context.level().getCurrentDifficultyAt(position), MobSpawnType.SPAWNER, null, null);
             mob.setPersistenceRequired();
         }
         return mob;

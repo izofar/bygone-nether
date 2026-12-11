@@ -4,10 +4,8 @@ import com.izofar.bygonenether.item.WarpedEnderpearlItem;
 import com.izofar.bygonenether.platform.Platform;
 import java.util.Map;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.item.Rarity;
 
 public abstract class ModItems {
@@ -49,14 +47,12 @@ public abstract class ModItems {
     public static final Holder<Item> WARPED_NETHER_BRICK_SLAB = ModRegistry.blockItem(ModBlocks.WARPED_NETHER_BRICK_SLAB);
     public static final Holder<Item> WARPED_NETHER_BRICK_WALL = ModRegistry.blockItem(ModBlocks.WARPED_NETHER_BRICK_WALL);
 
-    public static final ResourceKey<JukeboxSong> WITHER_WALTZ = ModRegistry.key(Registries.JUKEBOX_SONG, "wither_waltz");
     public static final Holder<Item> WITHER_WALTZ_MUSIC_DISC = ModRegistry.item(
             "wither_waltz_music_disc",
-            () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(WITHER_WALTZ)));
-    public static final ResourceKey<JukeboxSong> PIGLIN_PAVANE = ModRegistry.key(Registries.JUKEBOX_SONG, "piglin_pavane");
+            () -> Platform.INSTANCE.createRecordItem(4, ModSounds.WITHER_WALTZ, new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 252));
     public static final Holder<Item> PIGLIN_PAVANE_MUSIC_DISC = ModRegistry.item(
             "piglin_pavane_music_disc",
-            () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(PIGLIN_PAVANE)));
+            () -> Platform.INSTANCE.createRecordItem(13, ModSounds.PIGLIN_PAVANE, new Item.Properties().stacksTo(1).rarity(Rarity.RARE), 78));
     public static final Holder<Item> WARPED_ENDER_PEARL = ModRegistry.item(
             "warped_ender_pearl",
             () -> new WarpedEnderpearlItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));

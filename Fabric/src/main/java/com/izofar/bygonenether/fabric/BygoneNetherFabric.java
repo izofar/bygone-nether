@@ -14,7 +14,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -29,7 +28,7 @@ public class BygoneNetherFabric implements ModInitializer {
             @Override
             public <T extends Mob> void register(
                     EntityType<T> entityType,
-                    SpawnPlacementType placementType,
+                    SpawnPlacements.Type placementType,
                     Heightmap.Types heightmap,
                     SpawnPlacements.SpawnPredicate<T> predicate) {
                 SpawnPlacements.register(entityType, placementType, heightmap, predicate);

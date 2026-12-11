@@ -4,7 +4,6 @@ import com.izofar.bygonenether.BygoneNether;
 import com.izofar.bygonenether.forge.client.BygoneNetherForgeClient;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.common.MinecraftForge;
@@ -45,7 +44,7 @@ public class BygoneNetherForge {
             @Override
             public <T extends Mob> void register(
                     EntityType<T> entityType,
-                    SpawnPlacementType placementType,
+                    SpawnPlacements.Type placementType,
                     Heightmap.Types heightmap,
                     SpawnPlacements.SpawnPredicate<T> predicate) {
                 event.register(entityType, placementType, heightmap, predicate, SpawnPlacementRegisterEvent.Operation.REPLACE);

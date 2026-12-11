@@ -2,7 +2,6 @@ package com.izofar.bygonenether.world.processor;
 
 import com.izofar.bygonenether.init.ModStructures;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +20,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * ground, so foundations, piers and pilings reach the terrain or the lava sea floor instead of floating.
  */
 public class FoundationProcessor extends StructureProcessor {
-    public static final MapCodec<FoundationProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+    public static final Codec<FoundationProcessor> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, 64).fieldOf("max_depth").forGetter(processor -> processor.maxDepth)
     ).apply(instance, FoundationProcessor::new));
 

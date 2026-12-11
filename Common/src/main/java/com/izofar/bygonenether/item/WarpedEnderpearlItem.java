@@ -40,7 +40,9 @@ public class WarpedEnderpearlItem extends EnderpearlItem {
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
-        itemstack.consume(1, player);
+        if (!player.getAbilities().instabuild) {
+            itemstack.shrink(1);
+        }
 
         return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
     }

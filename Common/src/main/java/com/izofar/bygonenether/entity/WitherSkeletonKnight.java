@@ -1,6 +1,5 @@
 package com.izofar.bygonenether.entity;
 
-import com.izofar.bygonenether.BygoneNether;
 import com.izofar.bygonenether.entity.ai.goal.ShieldGoal;
 import com.izofar.bygonenether.init.ModItems;
 import com.izofar.bygonenether.platform.Platform;
@@ -27,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import java.util.UUID;
 
 public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob {
 
@@ -34,7 +34,7 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
     private static final EntityDataAccessor<Boolean> DATA_SHIELD_HAND = SynchedEntityData.defineId(WitherSkeletonKnight.class, EntityDataSerializers.BOOLEAN); // True for Main Hand, False for Offhand
     private static final EntityDataAccessor<Integer> DATA_SHIELD_COOLDOWN = SynchedEntityData.defineId(WitherSkeletonKnight.class, EntityDataSerializers.INT);
 
-    private static final AttributeModifier SPEED_MODIFIER_BLOCKING = new AttributeModifier(BygoneNether.id("shielded_speed_penalty"), -0.10D, AttributeModifier.Operation.ADD_VALUE);
+    private static final AttributeModifier SPEED_MODIFIER_BLOCKING = new AttributeModifier(UUID.fromString("7a3b5c1e-2d4f-4e6a-9b8c-0d1e2f3a4b5c"), "Shielded speed penalty", -0.10D, AttributeModifier.Operation.ADDITION);
 
     private static final EntityDataAccessor<Boolean> DATA_IS_DISARMORED = SynchedEntityData.defineId(WitherSkeletonKnight.class, EntityDataSerializers.BOOLEAN);
     // the armor breaks once the knight drops below this share of its health, and it moves faster without it
@@ -80,12 +80,12 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_IS_DISARMORED, false);
-        builder.define(DATA_IS_SHIELDED, false);
-        builder.define(DATA_SHIELD_HAND, false);
-        builder.define(DATA_SHIELD_COOLDOWN, 0);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_IS_DISARMORED, false);
+        this.entityData.define(DATA_IS_SHIELDED, false);
+        this.entityData.define(DATA_SHIELD_HAND, false);
+        this.entityData.define(DATA_SHIELD_COOLDOWN, 0);
     }
 
     public boolean isDisarmored() {
@@ -158,7 +158,7 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
                 this.setUsingShield(true);
                 this.setShieldMainhand(interactionhand == InteractionHand.MAIN_HAND);
                 AttributeInstance attributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-                if (attributeinstance != null && !attributeinstance.hasModifier(SPEED_MODIFIER_BLOCKING.id())) {
+                if (attributeinstance != null && !attributeinstance.hasModifier(SPEED_MODIFIER_BLOCKING)) {
                     attributeinstance.addTransientModifier(SPEED_MODIFIER_BLOCKING);
                 }
             }

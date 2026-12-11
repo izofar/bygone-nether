@@ -38,7 +38,7 @@ public class ModifyPiglinAi {
     private static void bygonenether_isWearingGold(LivingEntity wearer, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ()) {
             for (ItemStack stack : wearer.getArmorSlots()) {
-                if (ModPiglinBruteAi.armorIsGoldTrim(stack)) {
+                if (ModPiglinBruteAi.armorIsGoldTrim(wearer.level().registryAccess(), stack)) {
                     cir.setReturnValue(true);
                     return;
                 }
