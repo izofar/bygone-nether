@@ -9,11 +9,14 @@ import com.izofar.bygonenether.client.renderer.layers.ModEnderEyesLayer;
 import com.izofar.bygonenether.client.renderer.state.WarpedEndermanRenderState;
 import com.izofar.bygonenether.entity.WarpedEnderMan;
 import java.util.Map;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.entity.EndermanRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class WarpedEnderManRenderer extends MobRenderer<WarpedEnderMan, WarpedEndermanRenderState, WarpedEndermanModel> {
@@ -26,9 +29,11 @@ public class WarpedEnderManRenderer extends MobRenderer<WarpedEnderMan, WarpedEn
             BygoneNether.id("textures/entity/warped_enderman/warped_enderman_long_vine.png")));
 
     private final RandomSource random = RandomSource.create();
+    private final BlockModelResolver blockModelResolver;
 
     public WarpedEnderManRenderer(Context context) {
         super(context, new WarpedEndermanModel(WarpedEndermanModel.createBodyLayer().bakeRoot()), 0.5F);
+        this.blockModelResolver = context.getBlockModelResolver();
         this.addLayer(new ModEnderEyesLayer<>(this));
         this.addLayer(new ModCarriedBlockLayer<>(this));
     }
@@ -43,7 +48,12 @@ public class WarpedEnderManRenderer extends MobRenderer<WarpedEnderMan, WarpedEn
         super.extractRenderState(warpedEnderMan, renderState, partialTicks);
         HumanoidMobRenderer.extractHumanoidRenderState(warpedEnderMan, renderState, partialTicks, this.itemModelResolver);
         renderState.isCreepy = warpedEnderMan.isCreepy();
-        renderState.carriedBlock = warpedEnderMan.getCarriedBlock();
+        BlockState carriedBlock = warpedEnderMan.getCarriedBlock();
+        if (carriedBlock != null) {
+            this.blockModelResolver.update(renderState.carriedBlock, carriedBlock, EndermanRenderer.BLOCK_DISPLAY_CONTEXT);
+        } else {
+            renderState.carriedBlock.clear();
+        }
         renderState.variant = warpedEnderMan.getVariant();
     }
 

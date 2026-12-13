@@ -1,20 +1,6 @@
-architectury {
-	fabric()
-}
-
-configurations {
-	runtimeClasspath.extendsFrom common
-	developmentFabric.extendsFrom common
-}
-
-// Fabric Loader looks up the access widener inside this module's own resources during development runs
-processResources {
-	from(project(":Common").file("src/main/resources/${mod_id}.accesswidener"))
-}
-
 dependencies {
-	modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+	implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 }
 
 loom {
@@ -28,8 +14,4 @@ loom {
 			setConfigName("Fabric Server")
 		}
 	}
-}
-
-remapJar {
-	injectAccessWidener = true
 }

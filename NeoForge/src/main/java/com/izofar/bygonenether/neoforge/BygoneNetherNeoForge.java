@@ -13,7 +13,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 @Mod(BygoneNether.MODID)
 public class BygoneNetherNeoForge {
@@ -30,7 +30,7 @@ public class BygoneNetherNeoForge {
                 event.setCanceled(true);
             }
         });
-        NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> BygoneNether.onIronBarsBroken(event.getPlayer(), event.getState()));
+        NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> BygoneNether.onIronBarsBroken(event.getPlayer(), event.getState()));
     }
 
     private static void onRegisterSpawnPlacements(RegisterSpawnPlacementsEvent event) {

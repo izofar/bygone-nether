@@ -5,6 +5,7 @@ import com.izofar.bygonenether.client.model.PiglinHunterModel;
 import com.izofar.bygonenether.client.renderer.state.PiglinHunterRenderState;
 import com.izofar.bygonenether.entity.PiglinHunter;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.piglin.AdultPiglinModel;
 import net.minecraft.client.model.monster.piglin.PiglinModel;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -24,7 +25,7 @@ public class PiglinHunterRenderer extends HumanoidMobRenderer<PiglinHunter, Pigl
 
     private PiglinHunterRenderer(EntityRendererProvider.Context context, PiglinModel model) {
         super(context, model, model, 0.5F, PiglinRenderer.PIGLIN_CUSTOM_HEAD_TRANSFORMS);
-        this.addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PIGLIN_ARMOR, context.getModelSet(), PiglinModel::new), context.getEquipmentRenderer()));
+        this.addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PIGLIN_ARMOR, context.getModelSet(), AdultPiglinModel::new), context.getEquipmentRenderer()));
     }
 
     @Override

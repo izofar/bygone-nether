@@ -7,7 +7,6 @@ import com.izofar.bygonenether.init.ModItems;
 import com.izofar.bygonenether.init.ModSensorTypes;
 import com.izofar.bygonenether.platform.Platform;
 import com.izofar.bygonenether.util.ModLists;
-import com.mojang.serialization.Dynamic;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
@@ -103,6 +102,8 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
             MemoryModuleType.NEAREST_REPELLENT,
             MemoryModuleType.TEMPTING_PLAYER,
             MemoryModuleType.IS_TEMPTED);
+    @SuppressWarnings("deprecation")
+    private static final Supplier<Brain.Provider<PiglinPrisoner>> BRAIN_PROVIDER = Suppliers.memoize(() -> Brain.provider(MEMORY_TYPES, SENSOR_TYPES.get(), PiglinPrisonerAi::getActivities));
 
     protected static final int RESCUE_TIME = 75;
     protected int timeBeingRescued;
@@ -212,13 +213,8 @@ public class PiglinPrisoner extends AbstractPiglin implements CrossbowAttackMob,
     }
 
     @Override
-    protected Brain.Provider<PiglinPrisoner> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES.get());
-    }
-
-    @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return PiglinPrisonerAi.makeBrain(this, this.brainProvider().makeBrain(dynamic));
+    protected Brain<PiglinPrisoner> makeBrain(Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.get().makeBrain(this, packedBrain);
     }
 
     @Override

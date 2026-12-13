@@ -1,7 +1,6 @@
 package com.izofar.bygonenether.entity.ai;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.izofar.bygonenether.entity.PiglinPrisoner;
 import com.izofar.bygonenether.entity.ai.behavior.ModFollowLeader;
 import com.izofar.bygonenether.entity.ai.behavior.ModStartAdmiringItemIfSeen;
@@ -29,6 +28,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.*;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
@@ -64,21 +64,18 @@ public class PiglinPrisonerAi extends PiglinAi {
         }
     };
 
-    public static Brain<?> makeBrain(PiglinPrisoner piglinPrisoner, Brain<PiglinPrisoner> brain) {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initAdmireItemActivity(brain);
-        initFightActivity(piglinPrisoner, brain);
-        initCelebrateActivity(brain);
-        initRetreatActivity(brain);
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-        return brain;
+    public static List<ActivityData<PiglinPrisoner>> getActivities(PiglinPrisoner piglinPrisoner) {
+        return List.of(
+                initCoreActivity(),
+                initIdleActivity(),
+                initAdmireItemActivity(),
+                initFightActivity(piglinPrisoner),
+                initCelebrateActivity(),
+                initRetreatActivity());
     }
 
-    private static void initCoreActivity(Brain<PiglinPrisoner> brain) {
-        brain.addActivity(
+    private static ActivityData<PiglinPrisoner> initCoreActivity() {
+        return ActivityData.create(
                 Activity.CORE,
                 0,
                 ImmutableList.of(
@@ -92,8 +89,8 @@ public class PiglinPrisonerAi extends PiglinAi {
                         StopBeingAngryIfTargetDead.create()));
     }
 
-    private static void initIdleActivity(Brain<PiglinPrisoner> brain) {
-        brain.addActivity(
+    private static ActivityData<PiglinPrisoner> initIdleActivity() {
+        return ActivityData.create(
                 Activity.IDLE,
                 10,
                 ImmutableList.of(
@@ -105,8 +102,8 @@ public class PiglinPrisonerAi extends PiglinAi {
                         SetLookAndInteract.create(EntityType.PLAYER, 4)));
     }
 
-    private static void initFightActivity(PiglinPrisoner piglinPrisoner, Brain<PiglinPrisoner> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<PiglinPrisoner> initFightActivity(PiglinPrisoner piglinPrisoner) {
+        return ActivityData.create(
                 Activity.FIGHT,
                 10,
                 ImmutableList.<BehaviorControl<? super PiglinPrisoner>>of(
@@ -119,8 +116,8 @@ public class PiglinPrisonerAi extends PiglinAi {
                 MemoryModuleType.ATTACK_TARGET);
     }
 
-    private static void initCelebrateActivity(Brain<PiglinPrisoner> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<PiglinPrisoner> initCelebrateActivity() {
+        return ActivityData.create(
                 Activity.CELEBRATE,
                 10,
                 ImmutableList.of(
@@ -140,9 +137,9 @@ public class PiglinPrisonerAi extends PiglinAi {
                 MemoryModuleType.CELEBRATE_LOCATION);
     }
 
-    private static void initRetreatActivity(Brain<PiglinPrisoner> brain) {
+    private static ActivityData<PiglinPrisoner> initRetreatActivity() {
         // flee from nearby zombified piglins, mirrors the vanilla piglin retreat activity
-        brain.addActivityAndRemoveMemoryWhenStopped(
+        return ActivityData.create(
                 Activity.AVOID,
                 10,
                 ImmutableList.<BehaviorControl<? super PiglinPrisoner>>of(
@@ -168,8 +165,8 @@ public class PiglinPrisonerAi extends PiglinAi {
                 .orElse(true);
     }
 
-    private static void initAdmireItemActivity(Brain<PiglinPrisoner> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<PiglinPrisoner> initAdmireItemActivity() {
+        return ActivityData.create(
                 Activity.ADMIRE_ITEM,
                 10,
                 ImmutableList.of(

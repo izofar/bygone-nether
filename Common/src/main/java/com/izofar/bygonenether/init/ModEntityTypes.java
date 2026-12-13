@@ -111,7 +111,7 @@ public abstract class ModEntityTypes {
     public static void register() {}
 
     public static void modifyPiglinMemoryAndSensors() {
-        PiglinBrute.SENSOR_TYPES = ModLists.piglinBruteSensorTypes();
-        PiglinBrute.MEMORY_TYPES = ModLists.PIGLIN_BRUTE_MEMORY_TYPES;
+        PiglinBrute.BRAIN_PROVIDER.sensorTypes = ModLists.piglinBruteSensorTypes();
+        PiglinBrute.BRAIN_PROVIDER.memoryTypes = ModLists.PIGLIN_BRUTE_MEMORY_TYPES;
     }
 }

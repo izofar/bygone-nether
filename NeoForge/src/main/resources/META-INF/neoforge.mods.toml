@@ -10,8 +10,8 @@ displayName = "${mod_name}"
 description = "${mod_description}"
 authors = "${mod_authors}"
 displayURL = "${mod_homepage}"
-logoFile = "bygonenether.png"
-logoBlur = false
+bannerFile = "bygonenether.png"
+iconFile = "icon.png"
 
 [[mixins]]
 config = "${mod_id}.common.mixins.json"

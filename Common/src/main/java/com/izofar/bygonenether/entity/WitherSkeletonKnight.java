@@ -109,7 +109,7 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
         boolean result = super.hurtServer(level, source, damage);
         if (result && !this.isDisarmored() && this.getHealth() < this.getMaxHealth() * BREAK_HEALTH_FRACTION) {
             this.setDisarmored(true);
-            this.playSound(SoundEvents.SHIELD_BREAK.value(), 1.2F, 0.8F + this.level().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.SHIELD_BREAK.value(), 1.2F, 0.8F + this.getRandom().nextFloat() * 0.4F);
             AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null) {
                 speed.setBaseValue(DISARMORED_SPEED);
@@ -123,7 +123,7 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
         if (!this.isUsingShield()) {
             super.knockback(strength, x, z);
         } else {
-            this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.8F + this.level().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.8F + this.getRandom().nextFloat() * 0.4F);
         }
     }
 

@@ -1,15 +1,12 @@
 plugins {
-	id "architectury-plugin"
-	id "dev.architectury.loom" apply false
-	id "com.gradleup.shadow" apply false
+	id "dev.architectury.loom-no-remap" apply false
 	id "com.diffplug.spotless"
 }
 
-architectury {
-	minecraft = minecraft_version
+// spotless resolves its formatters from here
+repositories {
+	mavenCentral()
 }
-
-def platformNames = enabled_platforms.split(",").collect { it.trim() }
 
 // Values substituted into fabric.mod.json, mods.toml, neoforge.mods.toml and pack.mcmeta.
 def metadataProperties = [
@@ -35,8 +32,7 @@ def metadataProperties = [
 ].collectEntries { [(it): project.property(it)] }
 
 subprojects {
-	apply plugin: "architectury-plugin"
-	apply plugin: "dev.architectury.loom"
+	apply plugin: "dev.architectury.loom-no-remap"
 
 	def loader = project.name.toLowerCase()
 	group = mod_group
@@ -45,20 +41,8 @@ subprojects {
 		archivesName = mod_id
 	}
 
-	repositories {
-		maven { name = "ParchmentMC"; url = "https://maven.parchmentmc.org/" }
-	}
-
-	loom {
-		silentMojangMappingsLicense()
-	}
-
 	dependencies {
 		minecraft "com.mojang:minecraft:${minecraft_version}"
-		mappings loom.layered {
-			officialMojangMappings()
-			parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_version}@zip")
-		}
 	}
 
 	java {
@@ -104,64 +88,31 @@ subprojects {
 				)
 	}
 
-	// Shared wiring for the loader modules: bundle the transformed Common classes into each loader jar.
+	// Shared wiring for the loader modules: Minecraft is unobfuscated from 26.1, so each loader compiles Common's
+	// sources and resources itself and ships one plain jar; no remapping or common-jar transform is needed.
 	if (project.name != "Common") {
-		apply plugin: "com.gradleup.shadow"
+		def common = project(":Common")
+		evaluationDependsOn(":Common")
 
-		architectury {
-			platformSetupLoomIde()
-		}
-
-		loom {
-			accessWidenerPath = project(":Common").loom.accessWidenerPath
-		}
-
-		configurations {
-			common {
-				canBeResolved = true
-				canBeConsumed = false
-			}
-			compileClasspath.extendsFrom common
-			// the runtime gets Common through each loader's development configuration (see the loader build files);
-			// adding it to runtimeClasspath as well puts Common on Forge's module path twice
-			shadowBundle {
-				canBeResolved = true
-				canBeConsumed = false
-			}
-		}
-
-		def platformTitle = project.name == "NeoForge" ? "NeoForge" : project.name
 		dependencies {
-			common(project(path: ":Common", configuration: "namedElements")) {
-				transitive = false
-			}
-			shadowBundle(project(path: ":Common", configuration: "transformProduction${platformTitle}")) {
-				transitive = false
-			}
+			// lets IDEs resolve Common's classes from the loader module
+			compileOnly(common)
 		}
 
-		shadowJar {
-			configurations = [
-				project.configurations.shadowBundle
-			]
-			archiveClassifier = "dev-shadow"
-			exclude "architectury.common.json"
-			duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+		tasks.named("compileJava", JavaCompile) {
+			source(common.sourceSets.main.java)
 		}
 
-		remapJar {
-			inputFile.set(shadowJar.archiveFile)
-			archiveClassifier = null
-		}
-
-		jar {
-			archiveClassifier = "dev"
+		processResources {
+			from(common.sourceSets.main.resources)
 		}
 
 		sourcesJar {
-			def commonSources = project(":Common").sourcesJar
-			dependsOn commonSources
-			from(commonSources.archiveFile.map { zipTree(it) })
+			from(common.sourceSets.main.allSource)
+		}
+
+		loom {
+			accessWidenerPath = common.loom.accessWidenerPath
 		}
 
 		loom.runs.configureEach {
@@ -169,12 +120,6 @@ subprojects {
 			runDir("../run/${loader}")
 			vmArgs("-Xms1G", "-Xmx4G", "-Dmixin.debug.export=true")
 		}
-	}
-}
-
-project(":Common") {
-	architectury {
-		common(platformNames)
 	}
 }
 

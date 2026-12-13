@@ -10,6 +10,20 @@ Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0):
   - Branding images:     */src/main/resources/icon.png
                          */src/main/resources/bygonenether.png
 
+Exception: the following spawn egg textures were made by L2
+(https://www.curseforge.com/members/l200/projects), commissioned by Fuzs and
+used with his permission. They are not izofar's work, are not covered by the
+license above, and all rights remain with their creator:
+
+  - Common/src/main/resources/assets/bygonenether/textures/item/corpor_spawn_egg.png
+  - Common/src/main/resources/assets/bygonenether/textures/item/piglin_hunter_spawn_egg.png
+  - Common/src/main/resources/assets/bygonenether/textures/item/piglin_prisoner_spawn_egg.png
+  - Common/src/main/resources/assets/bygonenether/textures/item/warped_enderman_spawn_egg.png
+  - Common/src/main/resources/assets/bygonenether/textures/item/wex_spawn_egg.png
+  - Common/src/main/resources/assets/bygonenether/textures/item/wither_skeleton_horse_spawn_egg.png
+  - Common/src/main/resources/assets/bygonenether/textures/item/wither_skeleton_knight_spawn_egg.png
+  - Common/src/main/resources/assets/bygonenether/textures/item/wraither_spawn_egg.png
+
 You are free to share and adapt these assets for non-commercial purposes, as
 long as you give appropriate credit to izofar, provide a link to the license,
 and indicate if changes were made.

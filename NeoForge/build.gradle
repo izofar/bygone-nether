@@ -1,12 +1,3 @@
-architectury {
-	neoForge()
-}
-
-configurations {
-	runtimeClasspath.extendsFrom common
-	developmentNeoForge.extendsFrom common
-}
-
 repositories {
 	maven { name = "NeoForged"; url = "https://maven.neoforged.net/releases/" }
 }
@@ -16,6 +7,9 @@ dependencies {
 }
 
 loom {
+	neoForge {
+		convertAccessWideners(tasks.named("jar"), "${mod_id}.accesswidener")
+	}
 	runs {
 		client {
 			client()
@@ -26,8 +20,4 @@ loom {
 			setConfigName("NeoForge Server")
 		}
 	}
-}
-
-remapJar {
-	atAccessWideners.add("${mod_id}.accesswidener")
 }

@@ -5,12 +5,13 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.model.monster.piglin.AbstractPiglinModel;
-import net.minecraft.client.model.monster.piglin.PiglinModel;
+import net.minecraft.client.model.monster.piglin.AdultPiglinModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.PiglinRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 
-public class PiglinHunterModel extends PiglinModel {
+public class PiglinHunterModel extends AdultPiglinModel {
     private final ModelPart hoglinSkull;
 
     public PiglinHunterModel(ModelPart root) {
@@ -19,8 +20,10 @@ public class PiglinHunterModel extends PiglinModel {
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshdefinition = AbstractPiglinModel.createMesh(CubeDeformation.NONE);
+        MeshDefinition meshdefinition = PlayerModel.createMesh(CubeDeformation.NONE, false);
         PartDefinition partdefinition = meshdefinition.getRoot();
+        partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F), PartPose.ZERO);
+        AbstractPiglinModel.addHead(CubeDeformation.NONE, meshdefinition).clearChild("hat");
 
         partdefinition.addOrReplaceChild(
                 "hoglin_skull",

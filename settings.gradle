@@ -8,9 +8,7 @@ pluginManagement {
 	}
 	// Plugin versions come from gradle.properties so every version lives in one file.
 	plugins {
-		id "architectury-plugin" version architectury_plugin_version
-		id "dev.architectury.loom" version architectury_loom_version
-		id "com.gradleup.shadow" version shadow_version
+		id "dev.architectury.loom-no-remap" version architectury_loom_version
 		id "com.diffplug.spotless" version spotless_version
 	}
 }

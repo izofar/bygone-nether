@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -82,6 +83,16 @@ final class RegistryObjectHolder<T> implements Holder<T> {
     @Override
     public Kind kind() {
         return Kind.REFERENCE;
+    }
+
+    @Override
+    public boolean areComponentsBound() {
+        return this.registryObject.getHolder().map(Holder::areComponentsBound).orElse(false);
+    }
+
+    @Override
+    public DataComponentMap components() {
+        return this.delegate().components();
     }
 
     @Override

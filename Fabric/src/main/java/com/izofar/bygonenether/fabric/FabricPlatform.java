@@ -4,7 +4,7 @@ import com.izofar.bygonenether.BygoneNether;
 import com.izofar.bygonenether.item.ModShieldItem;
 import com.izofar.bygonenether.platform.Platform;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -37,7 +37,7 @@ public final class FabricPlatform implements Platform {
 
     @Override
     public CreativeModeTab.Builder creativeModeTabBuilder() {
-        return FabricItemGroup.builder();
+        return FabricCreativeModeTab.builder();
     }
 
     @Override

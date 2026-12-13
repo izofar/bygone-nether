@@ -9,16 +9,16 @@ import net.minecraft.client.model.object.equipment.ShieldModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import org.jspecify.annotations.Nullable;
 
@@ -28,37 +28,34 @@ import org.jspecify.annotations.Nullable;
 public class ModShieldRenderer extends ShieldSpecialRenderer {
     public static final Identifier ID = BygoneNether.id("gilded_netherite_shield");
 
-    private static final Material GILDED_NETHERITE_SHIELD_BASE_LOCATION = new Material(Sheets.SHIELD_SHEET, BygoneNether.id("entity/shield/gilded_netherite_shield_base"));
-    private static final Material GILDED_NETHERITE_SHIELD_BASE_NOPATTERN_LOCATION = new Material(Sheets.SHIELD_SHEET, BygoneNether.id("entity/shield/gilded_netherite_shield_base_nopattern"));
+    private static final SpriteId GILDED_NETHERITE_SHIELD_BASE = new SpriteId(Sheets.SHIELD_SHEET, BygoneNether.id("entity/shield/gilded_netherite_shield_base"));
+    private static final SpriteId GILDED_NETHERITE_SHIELD_BASE_NOPATTERN = new SpriteId(Sheets.SHIELD_SHEET, BygoneNether.id("entity/shield/gilded_netherite_shield_base_nopattern"));
 
-    private final MaterialSet materials;
+    private final SpriteGetter sprites;
     private final ShieldModel model;
 
-    public ModShieldRenderer(MaterialSet materials, ShieldModel model) {
-        super(materials, model);
-        this.materials = materials;
+    public ModShieldRenderer(SpriteGetter sprites, ShieldModel model) {
+        super(sprites, model);
+        this.sprites = sprites;
         this.model = model;
     }
 
     @Override
-    public void submit(@Nullable DataComponentMap components, ItemDisplayContext displayContext, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, int packedOverlay, boolean hasFoil, int outlineColor) {
+    public void submit(@Nullable DataComponentMap components, PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, int packedOverlay, boolean hasFoil, int outlineColor) {
         BannerPatternLayers patterns = components != null ? components.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY) : BannerPatternLayers.EMPTY;
         DyeColor baseColor = components != null ? components.get(DataComponents.BASE_COLOR) : null;
-        boolean flag = !patterns.layers().isEmpty() || baseColor != null;
-        Material material = flag ? GILDED_NETHERITE_SHIELD_BASE_LOCATION : GILDED_NETHERITE_SHIELD_BASE_NOPATTERN_LOCATION;
-
-        poseStack.pushPose();
-        poseStack.scale(1.0F, -1.0F, -1.0F);
-        nodeCollector.submitModelPart(this.model.handle(), poseStack, this.model.renderType(material.atlasLocation()), packedLight, packedOverlay, this.materials.get(material), false, false, -1, null, outlineColor);
-        if (flag) {
-            BannerRenderer.submitPatterns(this.materials, poseStack, nodeCollector, packedLight, packedOverlay, this.model, Unit.INSTANCE, material, false, Objects.requireNonNullElse(baseColor, DyeColor.WHITE), patterns, hasFoil, null, outlineColor);
-        } else {
-            nodeCollector.submitModelPart(this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), packedLight, packedOverlay, this.materials.get(material), false, hasFoil, -1, null, outlineColor);
+        boolean hasPatterns = !patterns.layers().isEmpty() || baseColor != null;
+        SpriteId base = hasPatterns ? GILDED_NETHERITE_SHIELD_BASE : GILDED_NETHERITE_SHIELD_BASE_NOPATTERN;
+        nodeCollector.submitModel(this.model, Unit.INSTANCE, poseStack, packedLight, packedOverlay, -1, base, this.sprites, outlineColor, null);
+        if (hasPatterns) {
+            BannerRenderer.submitPatterns(this.sprites, poseStack, nodeCollector, packedLight, packedOverlay, this.model, Unit.INSTANCE, false, Objects.requireNonNullElse(baseColor, DyeColor.WHITE), patterns, null);
         }
-        poseStack.popPose();
+        if (hasFoil) {
+            nodeCollector.submitModel(this.model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), packedLight, packedOverlay, -1, this.sprites.get(base), 0, null);
+        }
     }
 
-    public record Unbaked() implements SpecialModelRenderer.Unbaked {
+    public record Unbaked() implements SpecialModelRenderer.Unbaked<DataComponentMap> {
         public static final ModShieldRenderer.Unbaked INSTANCE = new ModShieldRenderer.Unbaked();
         public static final MapCodec<ModShieldRenderer.Unbaked> MAP_CODEC = MapCodec.unit(INSTANCE);
 
@@ -68,8 +65,8 @@ public class ModShieldRenderer extends ShieldSpecialRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
-            return new ModShieldRenderer(context.materials(), new ShieldModel(context.entityModelSet().bakeLayer(ModelLayers.SHIELD)));
+        public ModShieldRenderer bake(SpecialModelRenderer.BakingContext context) {
+            return new ModShieldRenderer(context.sprites(), new ShieldModel(context.entityModelSet().bakeLayer(ModelLayers.SHIELD)));
         }
     }
 }

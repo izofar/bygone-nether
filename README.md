@@ -19,7 +19,11 @@ Having been conceived as part of a Vanilla+ mod to bring back alpha difficulty, 
 <h4 align="center">Find out more about Bygone Nether on <a href="https://www.curseforge.com/minecraft/mc-mods/bygone-nether">Curseforge</a> or <a href="https://modrinth.com/mod/bygone-nether">Modrinth</a> Page</h4>
 <h4 align="center">Looking for the Fabric port? <a href="https://www.curseforge.com/minecraft/mc-mods/bygone-nether-fabric">Find it here on Curseforge</a></h4>
 
+## Credits
+
+* Spawn egg textures for the Corpor, Piglin Hunter, Piglin Prisoner, Warped Enderman, Wex, Wither Skeleton Horse, Wither Skeleton Knight and Wraither by [L2](https://www.curseforge.com/members/l200/projects), commissioned by Fuzs and used with his permission.
+
 ## License
 
 * Code is licensed under the [MIT License](LICENSE).
-* Art and music are licensed under [CC BY-NC 4.0](LICENSE-ASSETS).
+* Art and music are licensed under [CC BY-NC 4.0](LICENSE-ASSETS), except the credited spawn egg textures above.

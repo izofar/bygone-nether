@@ -76,7 +76,7 @@ public class PiglinPrisonerSpecificSensor extends Sensor<LivingEntity> {
                     || !(livingentity instanceof WitherSkeleton)
                             && !(livingentity instanceof WitherBoss)
                             && !(livingentity instanceof Hoglin hoglin && hoglin.isAdult())) {
-                if (optional4.isEmpty() && PiglinAi.isZombified(livingentity.getType())) {
+                if (optional4.isEmpty() && PiglinAi.isZombified(livingentity)) {
                     optional4 = Optional.of(livingentity);
                 }
             } else {

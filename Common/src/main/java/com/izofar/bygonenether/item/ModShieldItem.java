@@ -24,14 +24,14 @@ public class ModShieldItem extends ShieldItem {
         return new Item.Properties()
                 .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
                 .equippableUnswappable(EquipmentSlot.OFFHAND)
-                .component(
+                .delayedComponent(
                         DataComponents.BLOCKS_ATTACKS,
-                        new BlocksAttacks(
+                        context -> new BlocksAttacks(
                                 0.25F,
                                 0.0F,
                                 List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
                                 new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
-                                Optional.of(DamageTypeTags.BYPASSES_SHIELD),
+                                Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
                                 Optional.of(SoundEvents.SHIELD_BLOCK),
                                 Optional.of(SoundEvents.SHIELD_BREAK)))
                 .component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK);

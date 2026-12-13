@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.EndermanRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class ModCarriedBlockLayer<S extends EndermanRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
 
@@ -18,8 +18,8 @@ public class ModCarriedBlockLayer<S extends EndermanRenderState, M extends Entit
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, S renderState, float yRot, float xRot) {
-        BlockState blockstate = renderState.carriedBlock;
-        if (blockstate != null) {
+        BlockModelRenderState carriedBlock = renderState.carriedBlock;
+        if (!carriedBlock.isEmpty()) {
             poseStack.pushPose();
             poseStack.translate(0.0D, 0.6875D, -0.75D);
             poseStack.mulPose(Axis.XP.rotationDegrees(20.0F));
@@ -27,7 +27,7 @@ public class ModCarriedBlockLayer<S extends EndermanRenderState, M extends Entit
             poseStack.translate(0.25D, 0.1875D, 0.25D);
             poseStack.scale(-0.5F, -0.5F, 0.5F);
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            nodeCollector.submitBlock(poseStack, blockstate, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
+            carriedBlock.submit(poseStack, nodeCollector, packedLight, OverlayTexture.NO_OVERLAY, renderState.outlineColor);
             poseStack.popPose();
         }
     }

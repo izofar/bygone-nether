@@ -62,6 +62,6 @@ public final class BygoneNetherClient {
     }
 
     public interface SpecialModelRendererRegistrar {
-        void register(Identifier id, MapCodec<? extends SpecialModelRenderer.Unbaked> codec);
+        void register(Identifier id, MapCodec<? extends SpecialModelRenderer.Unbaked<?>> codec);
     }
 }
