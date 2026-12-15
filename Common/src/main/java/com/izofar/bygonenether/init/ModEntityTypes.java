@@ -14,10 +14,10 @@ import com.izofar.bygonenether.entity.WitherSkeletonKnight;
 import com.izofar.bygonenether.entity.Wraither;
 import com.izofar.bygonenether.util.ModLists;
 import net.minecraft.core.Holder;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public abstract class ModEntityTypes {
@@ -64,7 +64,7 @@ public abstract class ModEntityTypes {
 
     public static final Holder<EntityType<Wraither>> WRAITHER = ModRegistry.entityType("wraither", () -> EntityType.Builder.of(Wraither::new, MobCategory.MONSTER)
             .fireImmune()
-            .immuneTo(Blocks.WITHER_ROSE)
+            .immuneTo(BlockTags.WITHER_SKELETON_IMMUNE_TO)
             .sized(0.7F, 2.4F)
             .eyeHeight(2.1F)
             .ridingOffset(-0.875F)
@@ -72,7 +72,7 @@ public abstract class ModEntityTypes {
             .notInPeaceful());
     public static final Holder<EntityType<WitherSkeletonKnight>> WITHER_SKELETON_KNIGHT = ModRegistry.entityType("wither_skeleton_knight", () -> EntityType.Builder.of(WitherSkeletonKnight::new, MobCategory.MONSTER)
             .fireImmune()
-            .immuneTo(Blocks.WITHER_ROSE)
+            .immuneTo(BlockTags.WITHER_SKELETON_IMMUNE_TO)
             .sized(0.7F, 2.4F)
             .eyeHeight(2.1F)
             .ridingOffset(-0.875F)
@@ -80,7 +80,7 @@ public abstract class ModEntityTypes {
             .notInPeaceful());
     public static final Holder<EntityType<Corpor>> CORPOR = ModRegistry.entityType("corpor", () -> EntityType.Builder.of(Corpor::new, MobCategory.MONSTER)
             .fireImmune()
-            .immuneTo(Blocks.WITHER_ROSE)
+            .immuneTo(BlockTags.WITHER_SKELETON_IMMUNE_TO)
             .sized(0.7F, 2.4F)
             .eyeHeight(2.1F)
             .ridingOffset(-0.875F)

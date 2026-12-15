@@ -27,7 +27,7 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              "type": "bygonenether:piglin_prisoner"
+              "minecraft:entity_type": "bygonenether:piglin_prisoner"
             }
           }
         ]

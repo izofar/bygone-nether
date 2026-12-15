@@ -119,17 +119,17 @@ public class WitherSkeletonKnight extends WitherSkeleton implements IShieldedMob
     }
 
     @Override
-    public void knockback(double strength, double x, double z) {
+    public void knockback(double strength, double x, double z, DamageSource source, float damage, boolean comesFromEffect) {
         if (!this.isUsingShield()) {
-            super.knockback(strength, x, z);
+            super.knockback(strength, x, z, source, damage, comesFromEffect);
         } else {
             this.playSound(SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.8F + this.getRandom().nextFloat() * 0.4F);
         }
     }
 
     @Override
-    protected void blockUsingItem(ServerLevel level, LivingEntity attacker) {
-        super.blockUsingItem(level, attacker);
+    protected void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source, float damage) {
+        super.blockUsingItem(level, attacker, source, damage);
         // weapons that disable a player's shield (axes) disable the knight's too; the gilded netherite shield can't be
         // disabled, just like for players
         BlocksAttacks blocksAttacks = this.useItem.get(DataComponents.BLOCKS_ATTACKS);

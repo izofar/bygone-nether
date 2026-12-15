@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
@@ -22,26 +23,26 @@ public class ModLists {
     public static final WeightedList<Supplier<EntityType<? extends AbstractPiglin>>>
             PIGLIN_MANOR_MOBS = WeightedList.of(
                     new Weighted<>(() -> ModEntityTypes.PIGLIN_HUNTER.value(), 1),
-                    new Weighted<>(() -> EntityType.PIGLIN, 3));
+                    new Weighted<>(() -> EntityTypes.PIGLIN, 3));
 
     public static final WeightedList<Supplier<EntityType<? extends AbstractPiglin>>>
             BUNKER_PIGLIN_MOBS = WeightedList.of(
                     new Weighted<>(() -> ModEntityTypes.PIGLIN_HUNTER.value(), 1),
-                    new Weighted<>(() -> EntityType.PIGLIN, 3),
-                    new Weighted<>(() -> EntityType.PIGLIN_BRUTE, 1));
+                    new Weighted<>(() -> EntityTypes.PIGLIN, 3),
+                    new Weighted<>(() -> EntityTypes.PIGLIN_BRUTE, 1));
 
     public static final WeightedList<Supplier<EntityType<? extends WitherSkeleton>>>
             CATACOMB_MOBS = WeightedList.of(
                     new Weighted<>(() -> ModEntityTypes.CORPOR.value(), 1),
                     new Weighted<>(() -> ModEntityTypes.WITHER_SKELETON_KNIGHT.value(), 2),
                     new Weighted<>(() -> ModEntityTypes.WRAITHER.value(), 3),
-                    new Weighted<>(() -> EntityType.WITHER_SKELETON, 1));
+                    new Weighted<>(() -> EntityTypes.WITHER_SKELETON, 1));
 
     public static final WeightedList<Supplier<EntityType<? extends AbstractPiglin>>>
             PIGLIN_PRISONER_CONVERSIONS = WeightedList.of(
-                    new Weighted<>(() -> EntityType.PIGLIN, 4),
+                    new Weighted<>(() -> EntityTypes.PIGLIN, 4),
                     new Weighted<>(() -> ModEntityTypes.PIGLIN_HUNTER.value(), 3),
-                    new Weighted<>(() -> EntityType.PIGLIN_BRUTE, 1));
+                    new Weighted<>(() -> EntityTypes.PIGLIN_BRUTE, 1));
 
     // the lists below contain registered objects, so they're built on demand once registration has finished
 

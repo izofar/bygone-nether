@@ -23,7 +23,7 @@
           {
             "condition": "minecraft:entity_properties",
             "predicate": {
-              "type": "bygonenether:warped_enderman"
+              "minecraft:entity_type": "bygonenether:warped_enderman"
             },
             "entity": "this"
           }

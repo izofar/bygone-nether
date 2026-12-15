@@ -24,7 +24,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -99,7 +99,7 @@ public class PiglinPrisonerAi extends PiglinAi {
                         avoidRepellent(),
                         createIdleLookBehaviors(),
                         createIdleMovementBehaviors(),
-                        SetLookAndInteract.create(EntityType.PLAYER, 4)));
+                        SetLookAndInteract.create(EntityTypes.PLAYER, 4)));
     }
 
     private static ActivityData<PiglinPrisoner> initFightActivity(PiglinPrisoner piglinPrisoner) {
@@ -178,8 +178,8 @@ public class PiglinPrisonerAi extends PiglinAi {
 
     private static RunOne<LivingEntity> createIdleLookBehaviors() {
         return new RunOne<>(ImmutableList.of(
-                Pair.of(SetEntityLookTarget.create(EntityType.PLAYER, 8.0F), 1),
-                Pair.of(SetEntityLookTarget.create(EntityType.PIGLIN, 8.0F), 1),
+                Pair.of(SetEntityLookTarget.create(EntityTypes.PLAYER, 8.0F), 1),
+                Pair.of(SetEntityLookTarget.create(EntityTypes.PIGLIN, 8.0F), 1),
                 Pair.of(SetEntityLookTarget.create(ModEntityTypes.PIGLIN_PRISONER.value(), 8.0F), 1),
                 Pair.of(SetEntityLookTarget.create(8.0F), 1),
                 Pair.of(new DoNothing(30, 60), 1)));
@@ -188,7 +188,7 @@ public class PiglinPrisonerAi extends PiglinAi {
     private static RunOne<PiglinPrisoner> createIdleMovementBehaviors() {
         return new RunOne<>(ImmutableList.of(
                 Pair.of(RandomStroll.stroll(0.6F), 2),
-                Pair.of(InteractWith.of(EntityType.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
+                Pair.of(InteractWith.of(EntityTypes.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
                 Pair.of(
                         InteractWith.of(
                                 ModEntityTypes.PIGLIN_PRISONER.value(),
@@ -429,7 +429,7 @@ public class PiglinPrisonerAi extends PiglinAi {
         if (!piglin.getBrain().isActive(Activity.AVOID)
                 && Sensor.isEntityAttackableIgnoringLineOfSight((ServerLevel) piglin.level(), piglin, target)
                 && !BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(piglin, target, 4.0D)
-                && target.getType() != EntityType.PLAYER) {
+                && target.getType() != EntityTypes.PLAYER) {
             setAngerTarget(piglin, target);
             broadcastAngerTarget(piglin, target);
         }
@@ -576,7 +576,7 @@ public class PiglinPrisonerAi extends PiglinAi {
     }
 
     public static boolean isPlayerHoldingLovedItem(LivingEntity player) {
-        return player.getType() == EntityType.PLAYER && player.isHolding(PiglinPrisonerAi::isLovedItem);
+        return player.getType() == EntityTypes.PLAYER && player.isHolding(PiglinPrisonerAi::isLovedItem);
     }
 
     private static boolean isFood(ItemStack stack) {

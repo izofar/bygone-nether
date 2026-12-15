@@ -14,12 +14,14 @@ import net.minecraftforge.registries.RegistryObject;
 
 /**
  * Forge's {@link RegistryObject} is not a {@link Holder}, unlike NeoForge's {@code DeferredHolder}. This adapter lets
- * Common code use plain holders on every loader; it resolves the registry holder on first use.
+ * Common code use plain holders on every loader; it resolves the registry holder on first use. {@link Holder} is
+ * sealed, so it extends {@link Holder.Reference} and overrides every method to delegate.
  */
-final class RegistryObjectHolder<T> implements Holder<T> {
+final class RegistryObjectHolder<T> extends Holder.Reference<T> {
     private final RegistryObject<T> registryObject;
 
     RegistryObjectHolder(RegistryObject<T> registryObject) {
+        super(Type.STAND_ALONE, new HolderOwner<>() {}, registryObject.getKey(), null);
         this.registryObject = registryObject;
     }
 
@@ -27,6 +29,11 @@ final class RegistryObjectHolder<T> implements Holder<T> {
         return this.registryObject
                 .getHolder()
                 .orElseThrow(() -> new IllegalStateException("Registry object not bound yet: " + this.registryObject.getId()));
+    }
+
+    @Override
+    public ResourceKey<T> key() {
+        return this.registryObject.getKey();
     }
 
     @Override
@@ -60,7 +67,6 @@ final class RegistryObjectHolder<T> implements Holder<T> {
     }
 
     @Override
-    @Deprecated
     public boolean is(Holder<T> holder) {
         return holder.is(this.registryObject.getKey());
     }

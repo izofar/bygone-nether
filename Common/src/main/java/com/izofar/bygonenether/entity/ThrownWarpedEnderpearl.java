@@ -10,6 +10,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.player.Player;
@@ -69,7 +70,7 @@ public class ThrownWarpedEnderpearl extends ThrowableItemProjectile {
                         && !serverplayer.isSleeping()) {
                     if (this.random.nextFloat() < 0.05F
                             && serverLevel.getGameRules().get(GameRules.SPAWN_MOBS)) {
-                        Endermite endermite = EntityType.ENDERMITE.create(serverLevel, EntitySpawnReason.TRIGGERED);
+                        Endermite endermite = EntityTypes.ENDERMITE.create(serverLevel, EntitySpawnReason.TRIGGERED);
                         if (endermite != null) {
                             endermite.snapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
                             this.level().addFreshEntity(endermite);

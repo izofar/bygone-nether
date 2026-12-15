@@ -1,6 +1,5 @@
 package com.izofar.bygonenether.world.processor;
 
-import com.izofar.bygonenether.init.ModStructures;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -13,14 +12,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
  * Extends the solid blocks of a template's bottom layer straight down through air and fluids until they meet the
  * ground, so foundations, piers and pilings reach the terrain or the lava sea floor instead of floating.
  */
-public class FoundationProcessor extends StructureProcessor {
+public class FoundationProcessor implements StructureProcessor {
     public static final MapCodec<FoundationProcessor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.intRange(1, 64).fieldOf("max_depth").forGetter(processor -> processor.maxDepth)
     ).apply(instance, FoundationProcessor::new));
@@ -62,7 +60,7 @@ public class FoundationProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return ModStructures.FOUNDATION_PROCESSOR.value();
+    public MapCodec<? extends StructureProcessor> codec() {
+        return CODEC;
     }
 }

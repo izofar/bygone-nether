@@ -2,7 +2,7 @@ package com.izofar.bygonenether.mixin;
 
 import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
@@ -53,7 +53,7 @@ public class ModifyPiglinBruteAi {
 
     @Inject(method = "setAngerTarget", at = @At(value = "RETURN"))
     private static void bygonenether_setAngerTarget(PiglinBrute piglin, LivingEntity entity, CallbackInfo ci) {
-        if (entity.getType() == EntityType.PLAYER
+        if (entity.getType() == EntityTypes.PLAYER
                 && piglin.level() instanceof ServerLevel level
                 && level.getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
             piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.UNIVERSAL_ANGER, true, 600L);

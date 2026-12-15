@@ -1,6 +1,5 @@
 package com.izofar.bygonenether.world.processor;
 
-import com.izofar.bygonenether.init.ModStructures;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
  * rotation when it becomes a wither skull). The chances of all rules for the same input block add up: with rules
  * {@code skull -> wither skull (0.1)} and {@code skull -> cave air (0.3)} a skull stays a skull 60% of the time.
  */
-public class SwapProcessor extends StructureProcessor {
+public class SwapProcessor implements StructureProcessor {
     public record Rule(Block input, Block output, float probability) {
         public static final Codec<Rule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("input").forGetter(Rule::input),
@@ -47,29 +45,29 @@ public class SwapProcessor extends StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(
             LevelReader level,
-            BlockPos offset,
-            BlockPos pos,
-            StructureTemplate.StructureBlockInfo blockInfo,
-            StructureTemplate.StructureBlockInfo relativeBlockInfo,
+            BlockPos targetPosition,
+            BlockPos referencePos,
+            BlockPos templateRelativePos,
+            StructureTemplate.StructureBlockInfo processedBlockInfo,
             StructurePlaceSettings settings) {
-        BlockState state = relativeBlockInfo.state();
+        BlockState state = processedBlockInfo.state();
         float roll = -1.0F;
         for (Rule rule : this.rules) {
             if (!state.is(rule.input())) continue;
             if (roll < 0.0F) {
                 // seeded by world position, like the vanilla rule processor, so a structure always rolls the same
-                RandomSource random = RandomSource.create(Mth.getSeed(relativeBlockInfo.pos()));
+                RandomSource random = RandomSource.create(Mth.getSeed(processedBlockInfo.pos()));
                 roll = random.nextFloat();
             }
             if (roll < rule.probability()) {
                 return new StructureTemplate.StructureBlockInfo(
-                        relativeBlockInfo.pos(),
+                        processedBlockInfo.pos(),
                         copyProperties(state, rule.output().defaultBlockState()),
-                        rule.output().defaultBlockState().hasBlockEntity() ? relativeBlockInfo.nbt() : null);
+                        rule.output().defaultBlockState().hasBlockEntity() ? processedBlockInfo.nbt() : null);
             }
             roll -= rule.probability();
         }
-        return relativeBlockInfo;
+        return processedBlockInfo;
     }
 
     private static BlockState copyProperties(BlockState from, BlockState to) {
@@ -86,7 +84,7 @@ public class SwapProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return ModStructures.SWAP_PROCESSOR.value();
+    public MapCodec<? extends StructureProcessor> codec() {
+        return CODEC;
     }
 }
