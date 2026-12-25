@@ -1,7 +1,11 @@
 package com.izofar.bygonenether.entity.ai.goal;
 
-import com.izofar.bygonenether.entity.IShieldedMob;
 import java.util.EnumSet;
+
+import org.jetbrains.annotations.Nullable;
+
+import com.izofar.bygonenether.entity.IShieldedMob;
+
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,9 +16,8 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.phys.AABB;
-import org.jetbrains.annotations.Nullable;
 
 public class ShieldGoal<T extends Mob & IShieldedMob> extends Goal {
 
@@ -80,7 +83,8 @@ public class ShieldGoal<T extends Mob & IShieldedMob> extends Goal {
             case INACTIVE -> this.setDefaultCounters();
             case WARMUP -> this.shieldWarmup--;
             case ACTIVE -> {
-                if (this.mob.getTarget() == null) return;
+                if (this.mob.getTarget() == null)
+                    return;
                 this.mob
                         .getLookControl()
                         .setLookAt(
@@ -100,11 +104,13 @@ public class ShieldGoal<T extends Mob & IShieldedMob> extends Goal {
         if (target == null) {
             return false;
         }
-        for (InteractionHand interactionhand : InteractionHand.values()) {
-            ItemStack itemstack = target.getItemInHand(interactionhand);
-            boolean drawnBow = itemstack.is(Items.BOW) && target.isUsingItem();
-            boolean chargedCrossbow = itemstack.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemstack);
-            if (drawnBow || chargedCrossbow) {
+
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = target.getItemInHand(hand);
+            if (stack.getItem() instanceof ProjectileWeaponItem weapon
+                    && (!(target instanceof Mob mob) || mob.canFireProjectileWeapon(weapon))
+                    && ((target.isUsingItem() && target.getUseItem() == stack)
+                            || CrossbowItem.isCharged(stack))) {
                 return true;
             }
         }
@@ -135,7 +141,8 @@ public class ShieldGoal<T extends Mob & IShieldedMob> extends Goal {
         } else {
             potentialTarget = this.mob
                     .level()
-                    .getNearestPlayer(this.targetConditions, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
+                    .getNearestPlayer(this.targetConditions, this.mob, this.mob.getX(), this.mob.getEyeY(),
+                            this.mob.getZ());
         }
         this.target = targetDrawnBow(potentialTarget) ? potentialTarget : null;
     }
