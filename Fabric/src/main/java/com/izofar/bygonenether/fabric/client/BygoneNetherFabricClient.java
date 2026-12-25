@@ -2,9 +2,12 @@ package com.izofar.bygonenether.fabric.client;
 
 import com.izofar.bygonenether.BygoneNether;
 import com.izofar.bygonenether.client.BygoneNetherClient;
+import com.izofar.bygonenether.client.ModModelLayers;
 import com.izofar.bygonenether.init.ModItems;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
@@ -17,6 +20,8 @@ public class BygoneNetherFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ModModelLayers
+                .register((layer, definition) -> EntityModelLayerRegistry.registerModelLayer(layer, definition::get));
         BygoneNetherClient.registerEntityRenderers(EntityRendererRegistry::register);
         BygoneNetherClient.registerBlockEntityRenderers(BlockEntityRenderers::register);
         BygoneNetherClient.registerItemProperties();
