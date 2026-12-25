@@ -22,6 +22,7 @@ public class PiglinSkeletonModel extends HumanoidModel<PiglinSkeleton> {
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
         PartDefinition partdefinition = meshdefinition.getRoot();
+        partdefinition.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         partdefinition.addOrReplaceChild(
                 "head",
                 CubeListBuilder.create()
