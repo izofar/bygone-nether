@@ -2,8 +2,10 @@ package com.izofar.bygonenether.neoforge.client;
 
 import com.izofar.bygonenether.BygoneNether;
 import com.izofar.bygonenether.client.BygoneNetherClient;
+import com.izofar.bygonenether.client.ModModelLayers;
 import com.izofar.bygonenether.init.ModItems;
 import com.mojang.blaze3d.vertex.PoseStack;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,8 +25,12 @@ public class BygoneNetherNeoForgeClient {
 
     public BygoneNetherNeoForgeClient(IEventBus modEventBus) {
         modEventBus.addListener(BygoneNetherNeoForgeClient::onRegisterRenderers);
-        modEventBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(BygoneNetherClient::registerItemProperties));
-        modEventBus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(BygoneNetherClient.GILDED_NETHERITE_SHIELD_RENDERER));
+        modEventBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> ModModelLayers
+                .register(event::registerLayerDefinition));
+        modEventBus.addListener(
+                (FMLClientSetupEvent event) -> event.enqueueWork(BygoneNetherClient::registerItemProperties));
+        modEventBus.addListener((RegisterClientReloadListenersEvent event) -> event
+                .registerReloadListener(BygoneNetherClient.GILDED_NETHERITE_SHIELD_RENDERER));
         modEventBus.addListener(BygoneNetherNeoForgeClient::onRegisterClientExtensions);
     }
 
@@ -42,24 +48,25 @@ public class BygoneNetherNeoForgeClient {
                     public BlockEntityWithoutLevelRenderer getCustomRenderer() {
                         if (this.renderer == null) {
                             Minecraft minecraft = Minecraft.getInstance();
-                            this.renderer = new BlockEntityWithoutLevelRenderer(minecraft.getBlockEntityRenderDispatcher(), minecraft.getEntityModels()) {
-                                        @Override
-                                        public void renderByItem(
-                                                ItemStack itemStack,
-                                                ItemDisplayContext displayContext,
-                                                PoseStack poseStack,
-                                                MultiBufferSource bufferSource,
-                                                int packedLight,
-                                                int packedOverlay) {
-                                            BygoneNetherClient.GILDED_NETHERITE_SHIELD_RENDERER.renderByItem(
-                                                    itemStack,
-                                                    displayContext,
-                                                    poseStack,
-                                                    bufferSource,
-                                                    packedLight,
-                                                    packedOverlay);
-                                        }
-                                    };
+                            this.renderer = new BlockEntityWithoutLevelRenderer(
+                                    minecraft.getBlockEntityRenderDispatcher(), minecraft.getEntityModels()) {
+                                @Override
+                                public void renderByItem(
+                                        ItemStack itemStack,
+                                        ItemDisplayContext displayContext,
+                                        PoseStack poseStack,
+                                        MultiBufferSource bufferSource,
+                                        int packedLight,
+                                        int packedOverlay) {
+                                    BygoneNetherClient.GILDED_NETHERITE_SHIELD_RENDERER.renderByItem(
+                                            itemStack,
+                                            displayContext,
+                                            poseStack,
+                                            bufferSource,
+                                            packedLight,
+                                            packedOverlay);
+                                }
+                            };
                         }
                         return this.renderer;
                     }
